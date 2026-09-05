@@ -1,0 +1,6 @@
+string log_level
+string log_message
+---
+string response
+
+

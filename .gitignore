@@ -1,0 +1,36 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.eggs/
+build/
+dist/
+.venv/
+venv/
+
+# Tooling
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+.coverage
+htmlcov/
+
+# Data and checkpoints live outside the repository. They are large, they are the
+# cell's property, and a dataset committed by accident is not easily un-committed.
+data/
+recordings/
+rollouts/
+checkpoints/
+*.pt
+*.pth
+*.safetensors
+*.npz
+!tests/**/*.npz
+
+# Raw benchmark output. results/tables/ holds the transcribed, reviewed versions.
+results/raw/
+benchmark_logs/
+benchmark_results/
+
+# OS
+.DS_Store

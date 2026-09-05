@@ -1,0 +1,2 @@
+duco_msg/DucoArmBusInRt arm_pdo_in
+duco_msg/DucoTcpBusInRt tcp_pdo_in

@@ -1,0 +1,173 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1272" height="906" viewBox="0 0 1272 906" role="img" aria-label="ParcelVLA pipeline: demonstrations, policy, evaluation, deployment and DAgger correction">
+<defs><marker id="tip-rule" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#d5d4ce"/></marker><marker id="tip-ink" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#52514e"/></marker></defs>
+<rect width="1272" height="906" fill="#fcfcfb"/>
+<text x="24" y="36" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="19" fill="#0b0b0b" font-weight="bold">ParcelVLA</text>
+<text x="24" y="58" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="10.6" fill="#52514e">GR00T N1.7 vision-language-action policies on a dual-arm SIASUN cobot — demonstration to closed loop</text>
+<line x1="24" y1="72" x2="1248" y2="72" stroke="#e3e2dc" stroke-width="1"/>
+<text x="118" y="116" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="17" fill="#2a78d6" font-weight="bold" text-anchor="end">01</text>
+<text x="118" y="136" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="10" fill="#0b0b0b" font-weight="bold" text-anchor="end" letter-spacing="1.1">DEMONSTRATIONS</text>
+<text x="118" y="154" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="8.4" fill="#84837c" text-anchor="end">teleoperated capture</text>
+<rect x="148" y="92" width="240" height="106" rx="8" fill="#ffffff" stroke="#e3e2dc" stroke-width="1"/>
+<text x="165" y="118" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="12.5" fill="#0b0b0b" font-weight="bold">Teleop capture</text>
+<rect x="165" y="126" width="22" height="2.5" rx="1.25" fill="#2a78d6"/>
+<text x="165" y="147" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="9.4" fill="#84837c">4x RealSense 424x240 @ 30 Hz</text>
+<text x="165" y="162" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="9.4" fill="#84837c">dual-arm TCP pose, 6-DoF each</text>
+<text x="165" y="177" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="9.4" fill="#84837c">hand encoders, 0-1000 index space</text>
+<line x1="393" y1="145.0" x2="409" y2="145.0" stroke="#d5d4ce" stroke-width="1.4" marker-end="url(#tip-rule)"/>
+<rect x="414" y="92" width="240" height="106" rx="8" fill="#ffffff" stroke="#e3e2dc" stroke-width="1"/>
+<text x="431" y="118" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="12.5" fill="#0b0b0b" font-weight="bold">Episode validator</text>
+<rect x="431" y="126" width="22" height="2.5" rx="1.25" fill="#2a78d6"/>
+<text x="431" y="147" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="9.4" fill="#84837c">length, timing gaps, pose jumps</text>
+<text x="431" y="162" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="9.4" fill="#84837c">grasp actually present</text>
+<text x="431" y="177" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="9.4" fill="#84837c">a failed take is not a demo</text>
+<line x1="659" y1="145.0" x2="675" y2="145.0" stroke="#d5d4ce" stroke-width="1.4" marker-end="url(#tip-rule)"/>
+<rect x="680" y="92" width="240" height="106" rx="8" fill="#ffffff" stroke="#e3e2dc" stroke-width="1"/>
+<text x="697" y="118" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="12.5" fill="#0b0b0b" font-weight="bold">Frame converter</text>
+<rect x="697" y="126" width="22" height="2.5" rx="1.25" fill="#2a78d6"/>
+<text x="697" y="147" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="9.4" fill="#84837c">absolute pose -&gt; relative EEF</text>
+<text x="697" y="162" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="9.4" fill="#84837c">hand index -&gt; radians</text>
+<text x="697" y="177" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="9.4" fill="#84837c">a(t) = s(t+1), one frame dropped</text>
+<line x1="925" y1="145.0" x2="941" y2="145.0" stroke="#d5d4ce" stroke-width="1.4" marker-end="url(#tip-rule)"/>
+<rect x="946" y="92" width="240" height="106" rx="8" fill="#ffffff" stroke="#e3e2dc" stroke-width="1"/>
+<text x="963" y="118" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="12.5" fill="#0b0b0b" font-weight="bold">Dataset</text>
+<rect x="963" y="126" width="22" height="2.5" rx="1.25" fill="#2a78d6"/>
+<text x="963" y="147" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="9.4" fill="#84837c">LeRobot layout, per-key stats</text>
+<text x="963" y="162" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="9.4" fill="#84837c">modality.json declares the tag</text>
+<text x="963" y="177" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="9.4" fill="#84837c">24-d state, 24-d action</text>
+<line x1="667" y1="208" x2="667" y2="242" stroke="#d5d4ce" stroke-width="1.4" marker-end="url(#tip-rule)"/>
+<text x="678" y="230" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="9.2" fill="#84837c">trains</text>
+<text x="118" y="278" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="17" fill="#eb6834" font-weight="bold" text-anchor="end">02</text>
+<text x="118" y="298" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="10" fill="#0b0b0b" font-weight="bold" text-anchor="end" letter-spacing="1.1">POLICY</text>
+<text x="118" y="316" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="8.4" fill="#84837c" text-anchor="end">fine-tuning,</text>
+<text x="118" y="328" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="8.4" fill="#84837c" text-anchor="end">off-robot</text>
+<rect x="148" y="254" width="240" height="106" rx="8" fill="#ffffff" stroke="#e3e2dc" stroke-width="1"/>
+<text x="165" y="280" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="12.5" fill="#0b0b0b" font-weight="bold">GR00T N1.7-3B</text>
+<rect x="165" y="288" width="22" height="2.5" rx="1.25" fill="#eb6834"/>
+<text x="165" y="309" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="9.4" fill="#84837c">Cosmos-Reason2-2B backbone</text>
+<text x="165" y="324" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="9.4" fill="#84837c">diffusion action head</text>
+<text x="165" y="339" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="9.4" fill="#84837c">3.144 B parameters total</text>
+<line x1="393" y1="307.0" x2="409" y2="307.0" stroke="#d5d4ce" stroke-width="1.4" marker-end="url(#tip-rule)"/>
+<rect x="414" y="254" width="240" height="106" rx="8" fill="#ffffff" stroke="#e3e2dc" stroke-width="1"/>
+<text x="431" y="280" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="12.5" fill="#0b0b0b" font-weight="bold">Embodiment tag</text>
+<rect x="431" y="288" width="22" height="2.5" rx="1.25" fill="#eb6834"/>
+<text x="431" y="309" font-family="SF Mono, Menlo, Consolas, monospace" font-size="8.6" fill="#84837c">OXE_DROID_RELATIVE_EEF</text>
+<text x="431" y="324" font-family="SF Mono, Menlo, Consolas, monospace" font-size="8.6" fill="#84837c">_RELATIVE_JOINT</text>
+<text x="431" y="339" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="9.4" fill="#84837c">relative is the whole contract</text>
+<line x1="659" y1="307.0" x2="675" y2="307.0" stroke="#d5d4ce" stroke-width="1.4" marker-end="url(#tip-rule)"/>
+<rect x="680" y="254" width="240" height="106" rx="8" fill="#ffffff" stroke="#e3e2dc" stroke-width="1"/>
+<text x="697" y="280" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="12.5" fill="#0b0b0b" font-weight="bold">Fine-tune</text>
+<rect x="697" y="288" width="22" height="2.5" rx="1.25" fill="#eb6834"/>
+<text x="697" y="309" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="9.4" fill="#84837c">head + projector trainable</text>
+<text x="697" y="324" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="9.4" fill="#84837c">1.62 B of 3.14 B = 51.5%</text>
+<text x="697" y="339" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="9.4" fill="#84837c">backbone frozen</text>
+<line x1="925" y1="307.0" x2="941" y2="307.0" stroke="#d5d4ce" stroke-width="1.4" marker-end="url(#tip-rule)"/>
+<rect x="946" y="254" width="240" height="106" rx="8" fill="#ffffff" stroke="#e3e2dc" stroke-width="1"/>
+<text x="963" y="280" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="12.5" fill="#0b0b0b" font-weight="bold">Checkpoint</text>
+<rect x="963" y="288" width="22" height="2.5" rx="1.25" fill="#eb6834"/>
+<text x="963" y="309" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="9.4" fill="#84837c">chunk size 40 (H=50 fails)</text>
+<text x="963" y="324" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="9.4" fill="#84837c">FP16, 5.86 GB of weights</text>
+<text x="963" y="339" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="9.4" fill="#84837c">6.43 GB resident at 1 frame</text>
+<line x1="667" y1="370" x2="667" y2="404" stroke="#d5d4ce" stroke-width="1.4" marker-end="url(#tip-rule)"/>
+<text x="678" y="392" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="9.2" fill="#84837c">evaluated by</text>
+<text x="118" y="440" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="17" fill="#1baf7a" font-weight="bold" text-anchor="end">03</text>
+<text x="118" y="460" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="10" fill="#0b0b0b" font-weight="bold" text-anchor="end" letter-spacing="1.1">EVALUATION</text>
+<text x="118" y="478" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="8.4" fill="#84837c" text-anchor="end">off-robot, before</text>
+<text x="118" y="490" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="8.4" fill="#84837c" text-anchor="end">anything moves</text>
+<rect x="148" y="416" width="240" height="106" rx="8" fill="#ffffff" stroke="#e3e2dc" stroke-width="1"/>
+<text x="165" y="442" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="12.5" fill="#0b0b0b" font-weight="bold">Open-loop replay</text>
+<rect x="165" y="450" width="22" height="2.5" rx="1.25" fill="#1baf7a"/>
+<text x="165" y="471" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="9.4" fill="#84837c">predicted chunk vs recording</text>
+<text x="165" y="486" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="9.4" fill="#84837c">MSE / MAE per chunk step</text>
+<text x="165" y="501" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="9.4" fill="#84837c">no robot, no risk</text>
+<line x1="393" y1="469.0" x2="409" y2="469.0" stroke="#d5d4ce" stroke-width="1.4" marker-end="url(#tip-rule)"/>
+<rect x="414" y="416" width="240" height="106" rx="8" fill="#ffffff" stroke="#e3e2dc" stroke-width="1"/>
+<text x="431" y="442" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="12.5" fill="#0b0b0b" font-weight="bold">Horizon sweep</text>
+<rect x="431" y="450" width="22" height="2.5" rx="1.25" fill="#1baf7a"/>
+<text x="431" y="471" font-family="SF Mono, Menlo, Consolas, monospace" font-size="8.6" fill="#84837c">H = 1 -&gt; 40</text>
+<text x="431" y="486" font-family="SF Mono, Menlo, Consolas, monospace" font-size="8.6" fill="#84837c">MSE 0.005419 -&gt; 0.126285</text>
+<text x="431" y="501" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="9.4" fill="#84837c">drift is the price of chunking</text>
+<line x1="659" y1="469.0" x2="675" y2="469.0" stroke="#d5d4ce" stroke-width="1.4" marker-end="url(#tip-rule)"/>
+<rect x="680" y="416" width="240" height="106" rx="8" fill="#ffffff" stroke="#e3e2dc" stroke-width="1"/>
+<text x="697" y="442" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="12.5" fill="#0b0b0b" font-weight="bold">Frame sweep</text>
+<rect x="697" y="450" width="22" height="2.5" rx="1.25" fill="#1baf7a"/>
+<text x="697" y="471" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="9.4" fill="#84837c">1 -&gt; 16 temporal frames</text>
+<text x="697" y="486" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="9.4" fill="#84837c">0.1555 s -&gt; 0.4147 s (2.67x)</text>
+<text x="697" y="501" font-family="SF Mono, Menlo, Consolas, monospace" font-size="8.6" fill="#84837c">6.43 -&gt; 8.08 GB</text>
+<line x1="925" y1="469.0" x2="941" y2="469.0" stroke="#d5d4ce" stroke-width="1.4" marker-end="url(#tip-rule)"/>
+<rect x="946" y="416" width="240" height="106" rx="8" fill="#ffffff" stroke="#e3e2dc" stroke-width="1"/>
+<text x="963" y="442" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="12.5" fill="#0b0b0b" font-weight="bold">Soak &amp; concurrency</text>
+<rect x="963" y="450" width="22" height="2.5" rx="1.25" fill="#1baf7a"/>
+<text x="963" y="471" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="9.4" fill="#84837c">57/57 runs over 30 min</text>
+<text x="963" y="486" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="9.4" fill="#84837c">+227.5 MiB/hr, -15.0% latency</text>
+<text x="963" y="501" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="9.4" fill="#84837c">3 concurrent, 24.8 of 48 GB</text>
+<line x1="667" y1="532" x2="667" y2="566" stroke="#d5d4ce" stroke-width="1.4" marker-end="url(#tip-rule)"/>
+<text x="678" y="554" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="9.2" fill="#84837c">gates</text>
+<text x="118" y="602" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="17" fill="#eda100" font-weight="bold" text-anchor="end">04</text>
+<text x="118" y="622" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="10" fill="#0b0b0b" font-weight="bold" text-anchor="end" letter-spacing="1.1">DEPLOYMENT</text>
+<text x="118" y="640" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="8.4" fill="#84837c" text-anchor="end">on-robot, 10 Hz</text>
+<text x="118" y="652" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="8.4" fill="#84837c" text-anchor="end">closed loop</text>
+<rect x="148" y="578" width="240" height="106" rx="8" fill="#ffffff" stroke="#e3e2dc" stroke-width="1"/>
+<text x="165" y="604" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="12.5" fill="#0b0b0b" font-weight="bold">Policy client</text>
+<rect x="165" y="612" width="22" height="2.5" rx="1.25" fill="#eda100"/>
+<text x="165" y="633" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="9.4" fill="#84837c">0.2223 s mean, 0.2828 s P90</text>
+<text x="165" y="648" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="9.4" fill="#84837c">10.667 s model load</text>
+<text x="165" y="663" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="9.4" fill="#84837c">one call per chunk, not per step</text>
+<line x1="393" y1="631.0" x2="409" y2="631.0" stroke="#d5d4ce" stroke-width="1.4" marker-end="url(#tip-rule)"/>
+<rect x="414" y="578" width="240" height="106" rx="8" fill="#ffffff" stroke="#e3e2dc" stroke-width="1"/>
+<text x="431" y="604" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="12.5" fill="#0b0b0b" font-weight="bold">Chunk buffer</text>
+<rect x="431" y="612" width="22" height="2.5" rx="1.25" fill="#eda100"/>
+<text x="431" y="633" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="9.4" fill="#84837c">16 steps @ 10 Hz = 1.6 s</text>
+<text x="431" y="648" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="9.4" fill="#84837c">replan-after halves staleness</text>
+<text x="431" y="663" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="9.4" fill="#84837c">a rejected step ends the chunk</text>
+<line x1="659" y1="631.0" x2="675" y2="631.0" stroke="#d5d4ce" stroke-width="1.4" marker-end="url(#tip-rule)"/>
+<rect x="680" y="578" width="240" height="106" rx="8" fill="#ffffff" stroke="#e3e2dc" stroke-width="1"/>
+<text x="697" y="604" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="12.5" fill="#0b0b0b" font-weight="bold">Action converter</text>
+<rect x="697" y="612" width="22" height="2.5" rx="1.25" fill="#eda100"/>
+<text x="697" y="633" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="9.4" fill="#84837c">cumulative delta composition</text>
+<text x="697" y="648" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="9.4" fill="#84837c">Savitzky-Golay smoothing</text>
+<text x="697" y="663" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="9.4" fill="#84837c">5 guards, scaled not truncated</text>
+<line x1="925" y1="631.0" x2="941" y2="631.0" stroke="#d5d4ce" stroke-width="1.4" marker-end="url(#tip-rule)"/>
+<rect x="946" y="578" width="240" height="106" rx="8" fill="#ffffff" stroke="#e3e2dc" stroke-width="1"/>
+<text x="963" y="604" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="12.5" fill="#0b0b0b" font-weight="bold">SIASUN Duco</text>
+<rect x="963" y="612" width="22" height="2.5" rx="1.25" fill="#eda100"/>
+<text x="963" y="633" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="9.4" fill="#84837c">servoj_pose, 192.168.1.236</text>
+<text x="963" y="648" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="9.4" fill="#84837c">non-uniform hand index tables</text>
+<text x="963" y="663" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="9.4" fill="#84837c">closed-loop grasp-and-lift</text>
+<line x1="667" y1="694" x2="667" y2="728" stroke="#d5d4ce" stroke-width="1.4" marker-end="url(#tip-rule)"/>
+<text x="678" y="716" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="9.2" fill="#84837c">fails into</text>
+<text x="118" y="764" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="17" fill="#52514e" font-weight="bold" text-anchor="end">05</text>
+<text x="118" y="784" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="10" fill="#0b0b0b" font-weight="bold" text-anchor="end" letter-spacing="1.1">CORRECTION</text>
+<text x="118" y="802" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="8.4" fill="#84837c" text-anchor="end">operator present,</text>
+<text x="118" y="814" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="8.4" fill="#84837c" text-anchor="end">DAgger rounds</text>
+<rect x="148" y="740" width="240" height="106" rx="8" fill="#ffffff" stroke="#e3e2dc" stroke-width="1"/>
+<text x="165" y="766" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="12.5" fill="#0b0b0b" font-weight="bold">Failure detector</text>
+<rect x="165" y="774" width="22" height="2.5" rx="1.25" fill="#52514e"/>
+<text x="165" y="795" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="9.4" fill="#84837c">no progress, oscillation</text>
+<text x="165" y="810" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="9.4" fill="#84837c">guard storm, empty grasp</text>
+<text x="165" y="825" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="9.4" fill="#84837c">encoders catch the last one free</text>
+<line x1="393" y1="793.0" x2="409" y2="793.0" stroke="#d5d4ce" stroke-width="1.4" marker-end="url(#tip-rule)"/>
+<rect x="414" y="740" width="240" height="106" rx="8" fill="#ffffff" stroke="#e3e2dc" stroke-width="1"/>
+<text x="431" y="766" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="12.5" fill="#0b0b0b" font-weight="bold">SpaceMouse takeover</text>
+<rect x="431" y="774" width="22" height="2.5" rx="1.25" fill="#52514e"/>
+<text x="431" y="795" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="9.4" fill="#84837c">6-DoF, deadzone rescaled</text>
+<text x="431" y="810" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="9.4" fill="#84837c">debounced release</text>
+<text x="431" y="825" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="9.4" fill="#84837c">shared authority blend</text>
+<line x1="659" y1="793.0" x2="675" y2="793.0" stroke="#d5d4ce" stroke-width="1.4" marker-end="url(#tip-rule)"/>
+<rect x="680" y="740" width="240" height="106" rx="8" fill="#ffffff" stroke="#e3e2dc" stroke-width="1"/>
+<text x="697" y="766" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="12.5" fill="#0b0b0b" font-weight="bold">Segment aggregator</text>
+<rect x="697" y="774" width="22" height="2.5" rx="1.25" fill="#52514e"/>
+<text x="697" y="795" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="9.4" fill="#84837c">10 frames before the takeover</text>
+<text x="697" y="810" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="9.4" fill="#84837c">5 after the release</text>
+<text x="697" y="825" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="9.4" fill="#84837c">corrective samples weighted 3x</text>
+<line x1="925" y1="793.0" x2="941" y2="793.0" stroke="#d5d4ce" stroke-width="1.4" marker-end="url(#tip-rule)"/>
+<rect x="946" y="740" width="240" height="106" rx="8" fill="#ffffff" stroke="#e3e2dc" stroke-width="1"/>
+<text x="963" y="766" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="12.5" fill="#0b0b0b" font-weight="bold">DAgger round</text>
+<rect x="963" y="774" width="22" height="2.5" rx="1.25" fill="#52514e"/>
+<text x="963" y="795" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="9.4" fill="#84837c">autonomous 30% -&gt; 55%</text>
+<text x="963" y="810" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="9.4" fill="#84837c">intervention 70% -&gt; 35%</text>
+<text x="963" y="825" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="9.4" fill="#84837c">coverage reported per mode</text>
+<path d="M 1191 793.0 H 1206 Q 1216 793.0 1216 783.0 V 155.0 Q 1216 145.0 1206 145.0 H 1193" fill="none" stroke="#52514e" stroke-width="1.4" stroke-dasharray="5 4" opacity="0.65" marker-end="url(#tip-ink)"/>
+<g transform="translate(1238 469.0) rotate(-90)"><text x="0" y="0" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="9.2" fill="#84837c" text-anchor="middle">corrections re-enter the dataset</text></g>
+<line x1="24" y1="858" x2="1248" y2="858" stroke="#e3e2dc" stroke-width="1"/>
+<text x="24" y="880" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="8.8" fill="#84837c">Metrics measured on a single NVIDIA RTX A6000 48 GB during the SIASUN internship (Jun-Aug 2025); every number on this diagram is asserted against results/tables/ by tools/make_architecture.py --check.</text>
+</svg>

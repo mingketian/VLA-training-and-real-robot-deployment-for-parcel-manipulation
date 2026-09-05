@@ -1,0 +1,41 @@
+# DAgger round: the same policy, run so that failures can be corrected.
+#
+# The only thing that changes from configs/deploy_grasp_lift.yaml is who is allowed to
+# take over and what happens when they do. The policy, the horizon and the guards stay
+# identical on purpose — a correction collected under a different controller is not a
+# correction for this one.
+#
+#   parcelvla rollout --config configs/dagger_round.yaml --record rollouts/r1
+#   parcelvla dagger  rollouts/r1 --out data/corrections_r1
+#
+name: dagger_r1
+description: Policy rollouts with SpaceMouse takeover, for corrective aggregation.
+task: pick up the parcel and lift it clear of the table
+
+policy:
+  host: 192.168.0.87
+  port: 5555
+  action_horizon: 16
+  replan_after: 8
+
+safety:
+  max_step_translation_m: 0.05
+  max_step_rotation_rad: 0.35
+  x_range_m: [-0.60, 0.60]
+  y_range_m: [-0.55, 0.55]
+  z_range_m: [0.02, 0.70]
+
+  # Clamp during a DAgger round. A rejected step ends the chunk, which ends the
+  # failure the operator was about to correct — and the correction is the payload.
+  reject_out_of_bounds: false
+
+  # Deliberately generous. Guard storms are one of the failure modes being collected,
+  # not a reason to stop the run.
+  max_guard_events: 80
+
+loop:
+  max_steps: 400
+  control_rate_hz: 10.0
+  confirm_each_chunk: false
+  smooth_chunks: true
+  log_every: 16

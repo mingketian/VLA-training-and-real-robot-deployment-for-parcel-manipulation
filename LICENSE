@@ -1,0 +1,23 @@
+Copyright (c) 2025 Mingke Tian. All rights reserved.
+
+This repository documents work carried out during a Robotics ML internship at SIASUN
+Robotics & Automation Co., Ltd. (Shenyang, CN), June-August 2025. It is published for
+portfolio and reference purposes.
+
+No licence is granted to use, copy, modify, or distribute this software, in whole or in
+part, without the prior written permission of the copyright holder.
+
+Third-party material:
+
+  vendor/siasun_sdk/duco_msg/   ROS 2 message and service definitions for the SIASUN
+                                Duco cobot. Property of SIASUN Robotics & Automation
+                                Co., Ltd., vendored unmodified so the control interface
+                                is readable without access to their SDK.
+
+  NVIDIA Isaac GR00T N1.7 and the Cosmos-Reason2 backbone are the property of NVIDIA
+  Corporation and are governed by their own licences. This repository contains no
+  model weights and no NVIDIA source code.
+
+The measured results in results/ describe runs performed on SIASUN hardware during the
+internship. The reported grasp-and-lift success rates were measured on proprietary
+equipment and are not reproducible from this repository.

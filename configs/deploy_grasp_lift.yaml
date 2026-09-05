@@ -1,0 +1,51 @@
+# Grasp-and-lift: the deployed configuration.
+#
+# This is the config the reported success rates were measured under — 16-step chunks
+# at 10 Hz, smoothing on, operator present but not gating every chunk.
+#
+#   parcelvla rollout --config configs/deploy_grasp_lift.yaml
+#
+name: grasp_lift
+description: Deployed closed-loop grasp-and-lift on the SIASUN dual-arm cell.
+task: pick up the parcel and lift it clear of the table
+
+policy:
+  host: 192.168.0.87
+  port: 5555
+  timeout_s: 5.0
+  max_retries: 2
+
+  # 16 steps at 10 Hz is 1.6 s of committed motion per inference call. Long enough to
+  # cover a grasp approach without re-planning on every frame; short enough that the
+  # open-loop error inside the chunk stays under the sweep's knee.
+  action_horizon: 16
+
+  # Re-plan at the halfway point rather than running the chunk dry. Doubles the
+  # inference rate and halves worst-case staleness; at 0.2223 s per call there is
+  # comfortably enough headroom for it.
+  replan_after: 8
+
+safety:
+  max_step_translation_m: 0.05
+  max_step_rotation_rad: 0.35
+  x_range_m: [-0.60, 0.60]
+  y_range_m: [-0.55, 0.55]
+  z_range_m: [0.02, 0.70]
+
+  # A trusted policy should not be nudged onto the workcell boundary and allowed to
+  # continue from there — a rejected step ends the chunk and forces a re-plan.
+  reject_out_of_bounds: true
+  max_guard_events: 40
+
+loop:
+  max_steps: 400
+  control_rate_hz: 10.0
+
+  # The operator watches and can e-stop, but does not gate each chunk: gating changes
+  # the timing of the task, and the success rates are meant to describe the policy.
+  confirm_each_chunk: false
+
+  # On. The servo tracks step-to-step jitter faithfully enough that the arm buzzes
+  # without it.
+  smooth_chunks: true
+  log_every: 16

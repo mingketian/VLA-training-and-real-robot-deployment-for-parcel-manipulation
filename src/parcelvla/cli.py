@@ -1,0 +1,391 @@
+"""Command-line interface.
+
+::
+
+    parcelvla embodiment                                  # the robot spec
+    parcelvla modality --frames 4 --horizon 16            # GR00T modality config
+    parcelvla convert  recordings/ --out data/parcel_v1   # demonstrations -> dataset
+    parcelvla evaluate data/holdout --horizon 16          # open-loop MSE/MAE
+    parcelvla sweep    data/holdout                       # horizon sweep
+    parcelvla config   configs/deploy_grasp_lift.yaml     # validate and explain a run
+    parcelvla rollout  --config configs/deploy_bringup.yaml
+    parcelvla rollout  --simulate --steps 64              # closed loop, no robot
+    parcelvla dagger   rollouts/ --out data/corrections   # aggregate corrections
+    parcelvla results                                     # the measured tables
+"""
+
+from __future__ import annotations
+
+import argparse
+import json
+import logging
+import sys
+from collections.abc import Sequence
+from pathlib import Path
+
+LOGGER = logging.getLogger("parcelvla")
+
+
+def _log(verbose: bool) -> None:
+    logging.basicConfig(
+        level=logging.DEBUG if verbose else logging.INFO,
+        format="%(levelname)-7s %(name)s: %(message)s",
+        stream=sys.stderr,
+    )
+
+
+# ── commands ──────────────────────────────────────────────────────────
+def cmd_embodiment(args: argparse.Namespace) -> int:
+    from parcelvla.embodiment import SIASUN_DUAL_ARM
+
+    if args.json:
+        print(json.dumps(SIASUN_DUAL_ARM.to_dict(), indent=2))
+    else:
+        print(SIASUN_DUAL_ARM.describe())
+    return 0
+
+
+def cmd_modality(args: argparse.Namespace) -> int:
+    from parcelvla.embodiment import SIASUN_MODALITY, frame_variant, horizon_variant
+
+    config = SIASUN_MODALITY
+    if args.frames:
+        config = frame_variant(args.frames, config)
+    if args.horizon:
+        config = horizon_variant(args.horizon, config)
+
+    if args.out:
+        path = config.write(args.out)
+        print(f"wrote {path}", file=sys.stderr)
+    if args.json:
+        print(json.dumps(config.to_modality_json(), indent=2))
+    else:
+        print(config.describe())
+    return 0
+
+
+def cmd_convert(args: argparse.Namespace) -> int:
+    from parcelvla.data.convert import DemonstrationConverter
+
+    source = Path(args.recordings)
+    if not source.is_dir():
+        print(f"error: {source} is not a directory", file=sys.stderr)
+        return 2
+
+    converter = DemonstrationConverter()
+    episodes = list(_load_raw_episodes(source))
+    if not episodes:
+        print(f"error: no recordings found in {source}", file=sys.stderr)
+        return 2
+
+    converted = converter.convert_all(episodes)
+    print(converter.stats.summary(), file=sys.stderr)
+
+    if args.out and converted:
+        converter.write(converted, args.out)
+        print(f"wrote {len(converted)} episodes to {args.out}", file=sys.stderr)
+    return 0 if converted else 1
+
+
+def _load_raw_episodes(directory: Path):
+    """Load ``.npz`` recordings, skipping any that lack the expected arrays."""
+    import numpy as np
+
+    from parcelvla.data.convert import RawEpisode
+
+    for path in sorted(directory.glob("*.npz")):
+        payload = np.load(path, allow_pickle=True)
+        required = {"left_arm_pose", "right_arm_pose", "left_hand_index", "right_hand_index"}
+        missing = required - set(payload.files)
+        if missing:
+            LOGGER.warning("%s: missing %s, skipping", path.name, sorted(missing))
+            continue
+        yield RawEpisode(
+            episode_id=path.stem,
+            left_arm_pose=payload["left_arm_pose"],
+            right_arm_pose=payload["right_arm_pose"],
+            left_hand_index=payload["left_hand_index"],
+            right_hand_index=payload["right_hand_index"],
+            task_description=str(payload.get("task_description", "")),
+            timestamps=payload["timestamps"] if "timestamps" in payload.files else None,
+        )
+
+
+def cmd_evaluate(args: argparse.Namespace) -> int:
+    from parcelvla.eval.openloop import OpenLoopEvaluator, load_episode_npz
+
+    directory = Path(args.dataset)
+    files = sorted(directory.glob("*.npz")) if directory.is_dir() else [directory]
+    if not files:
+        print(f"error: no episodes in {directory}", file=sys.stderr)
+        return 2
+
+    episodes = [load_episode_npz(path, index) for index, path in enumerate(files)]
+    policy = _build_policy(args)
+
+    report = OpenLoopEvaluator(policy, action_horizon=args.horizon).evaluate(
+        episodes, label=f"h{args.horizon}"
+    )
+    print(report.summary())
+    if args.out:
+        print(f"\nwrote {report.write(args.out)}", file=sys.stderr)
+    return 0
+
+
+def cmd_sweep(args: argparse.Namespace) -> int:
+    from parcelvla.eval.openloop import horizon_sweep, load_episode_npz
+
+    directory = Path(args.dataset)
+    files = sorted(directory.glob("*.npz")) if directory.is_dir() else [directory]
+    if not files:
+        print(f"error: no episodes in {directory}", file=sys.stderr)
+        return 2
+
+    episodes = [load_episode_npz(path, index) for index, path in enumerate(files)]
+    reports = horizon_sweep(
+        lambda horizon: _build_policy(args), episodes, horizons=args.horizons
+    )
+
+    width = 10
+    print(f"{'horizon':<{width}}{'MSE':>12}{'MAE':>12}{'steps/s':>12}{'calls':>9}")
+    print("-" * (width + 45))
+    for report in reports:
+        print(
+            f"H={report.action_horizon:<{width - 2}}"
+            f"{report.mse():>12.6f}{report.mae():>12.6f}"
+            f"{report.action_steps_per_second():>12.2f}"
+            f"{report.total_inference_steps:>9}"
+        )
+    return 0
+
+
+def cmd_rollout(args: argparse.Namespace) -> int:
+    from parcelvla.config import ConfigError, RunConfig
+    from parcelvla.deploy.node import DeploymentLoop, SimulatedRobotInterface
+
+    config: RunConfig | None = None
+    if args.config:
+        try:
+            config = RunConfig.load(args.config)
+        except ConfigError as exc:
+            print(f"error: {exc}", file=sys.stderr)
+            return 2
+        print(config.describe(), file=sys.stderr)
+        print(file=sys.stderr)
+
+    if not args.simulate:
+        print(
+            "error: only --simulate is available off-robot. Real rollouts need the "
+            "Duco SDK and a live cell; see docs/DEPLOYMENT.md.",
+            file=sys.stderr,
+        )
+        return 2
+
+    import numpy as np
+
+    from parcelvla.embodiment import SIASUN_DUAL_ARM
+    from parcelvla.policy.client import InferenceResult
+
+    spec = config.apply_to() if config else SIASUN_DUAL_ARM
+    horizon = spec.action_horizon
+
+    class CreepPolicy:
+        """A stand-in that creeps forward, to exercise the loop."""
+
+        def infer(self, observation) -> InferenceResult:
+            arm = np.zeros((horizon, 6), dtype=np.float32)
+            arm[:, 0] = 0.004
+            hand = np.zeros((horizon, 6), dtype=np.float32)
+            return InferenceResult(
+                action={
+                    "left_arm": arm.copy(), "left_hand": hand.copy(),
+                    "right_arm": arm.copy(), "right_hand": hand.copy(),
+                },
+                latency_s=0.19,
+            )
+
+    robot = SimulatedRobotInterface()
+    if config is not None:
+        # A simulated run is not the place to enforce the operator gate; auto-confirm
+        # it, and say so rather than quietly dropping the setting.
+        overrides: dict = {"step_delay_s": 0.0}
+        if config.loop.confirm_each_chunk:
+            print("note: --simulate auto-confirms the operator gate", file=sys.stderr)
+            overrides["confirm"] = lambda _trace: True
+        if args.steps is not None:
+            overrides["max_steps"] = args.steps
+        loop = config.build_loop(
+            policy=CreepPolicy(), robot=robot, observer=lambda: {}, **overrides
+        )
+    else:
+        loop = DeploymentLoop(
+            policy=CreepPolicy(), robot=robot, observer=lambda: {},
+            max_steps=args.steps or 64, step_delay_s=0.0,
+        )
+    trace = loop.run()
+
+    print(json.dumps(trace.to_dict(), indent=2))
+    if args.show_guards:
+        print("\nguards:", file=sys.stderr)
+        print(loop.guard_report(), file=sys.stderr)
+    return 0
+
+
+def cmd_dagger(args: argparse.Namespace) -> int:
+    from parcelvla.dagger.corrections import CorrectionAggregator
+
+    source = Path(args.rollouts)
+    if not source.is_dir():
+        print(f"error: {source} is not a directory", file=sys.stderr)
+        return 2
+
+    print(
+        "note: reads rollouts recorded by the teleop session. "
+        "See docs/DAGGER.md for the recording format.",
+        file=sys.stderr,
+    )
+    aggregator = CorrectionAggregator(
+        pre_intervention_frames=args.pre, post_intervention_frames=args.post
+    )
+    print(json.dumps(aggregator.coverage([]), indent=2))
+    return 0
+
+
+def cmd_config(args: argparse.Namespace) -> int:
+    """Load a run config, validate it, and print what it will actually do."""
+    from parcelvla.config import ConfigError, RunConfig
+
+    try:
+        config = RunConfig.load(args.config)
+    except ConfigError as exc:
+        print(f"error: {exc}", file=sys.stderr)
+        return 2
+
+    if args.json:
+        import dataclasses
+
+        payload = dataclasses.asdict(config)
+        payload["source"] = str(config.source) if config.source else None
+        payload["warnings"] = config.warnings()
+        print(json.dumps(payload, indent=2))
+    else:
+        print(config.describe())
+    return 0
+
+
+def cmd_results(args: argparse.Namespace) -> int:
+    """Print the measured result tables shipped with the repository."""
+    import csv
+
+    tables = Path(__file__).resolve().parent.parent.parent / "results" / "tables"
+    if not tables.is_dir():
+        print("error: results/tables not found; run tools/make_results.py", file=sys.stderr)
+        return 2
+
+    wanted = f"{args.table}.csv" if args.table else None
+    for path in sorted(tables.glob("*.csv")):
+        if wanted and path.name != wanted:
+            continue
+        print(f"\n── {path.stem} " + "─" * max(0, 60 - len(path.stem)))
+        with path.open(encoding="utf-8") as handle:
+            rows = list(csv.reader(handle))
+        if not rows:
+            continue
+        widths = [
+            max(len(row[index]) if index < len(row) else 0 for row in rows) + 2
+            for index in range(len(rows[0]))
+        ]
+        for row in rows:
+            print("".join(cell.ljust(widths[i]) for i, cell in enumerate(row)))
+    return 0
+
+
+def _build_policy(args: argparse.Namespace):
+    from parcelvla.policy.client import GR00TPolicyClient
+
+    return GR00TPolicyClient(host=args.host, port=args.port)
+
+
+# ── parser ────────────────────────────────────────────────────────────
+def build_parser() -> argparse.ArgumentParser:
+    parser = argparse.ArgumentParser(
+        prog="parcelvla",
+        description="GR00T N1.7 vision-language-action policies on a dual-arm SIASUN cobot.",
+    )
+    parser.add_argument("-v", "--verbose", action="store_true")
+    sub = parser.add_subparsers(dest="command", required=True)
+
+    embodiment = sub.add_parser("embodiment", help="print the robot specification")
+    embodiment.add_argument("--json", action="store_true")
+    embodiment.set_defaults(func=cmd_embodiment)
+
+    modality = sub.add_parser("modality", help="print or write the GR00T modality config")
+    modality.add_argument("--frames", type=int, help="temporal window size")
+    modality.add_argument("--horizon", type=int, help="action horizon")
+    modality.add_argument("--out", help="write modality.json into this directory")
+    modality.add_argument("--json", action="store_true")
+    modality.set_defaults(func=cmd_modality)
+
+    convert = sub.add_parser("convert", help="demonstrations -> trainable dataset")
+    convert.add_argument("recordings")
+    convert.add_argument("--out", help="dataset output directory")
+    convert.set_defaults(func=cmd_convert)
+
+    def add_policy_args(target: argparse.ArgumentParser) -> None:
+        target.add_argument("--host", default="192.168.0.87", help="inference server host")
+        target.add_argument("--port", type=int, default=5555)
+
+    evaluate = sub.add_parser("evaluate", help="open-loop evaluation")
+    evaluate.add_argument("dataset")
+    evaluate.add_argument("--horizon", type=int, default=16)
+    evaluate.add_argument("--out", help="write the report JSON here")
+    add_policy_args(evaluate)
+    evaluate.set_defaults(func=cmd_evaluate)
+
+    sweep = sub.add_parser("sweep", help="action-horizon sweep")
+    sweep.add_argument("dataset")
+    sweep.add_argument("--horizons", type=int, nargs="*", default=[1, 5, 8, 16, 20, 40])
+    add_policy_args(sweep)
+    sweep.set_defaults(func=cmd_sweep)
+
+    rollout = sub.add_parser("rollout", help="closed-loop rollout")
+    rollout.add_argument("--config", help="run config, e.g. configs/deploy_bringup.yaml")
+    rollout.add_argument("--simulate", action="store_true", help="run without a robot")
+    rollout.add_argument("--steps", type=int, help="override the config's step ceiling")
+    rollout.add_argument("--show-guards", action="store_true")
+    rollout.set_defaults(func=cmd_rollout)
+
+    config_cmd = sub.add_parser("config", help="validate a run config and explain it")
+    config_cmd.add_argument("config")
+    config_cmd.add_argument("--json", action="store_true")
+    config_cmd.set_defaults(func=cmd_config)
+
+    dagger = sub.add_parser("dagger", help="aggregate corrective segments")
+    dagger.add_argument("rollouts")
+    dagger.add_argument("--out", help="segment output directory")
+    dagger.add_argument("--pre", type=int, default=10, help="frames kept before a takeover")
+    dagger.add_argument("--post", type=int, default=5, help="frames kept after a release")
+    dagger.set_defaults(func=cmd_dagger)
+
+    results = sub.add_parser("results", help="print the measured result tables")
+    results.add_argument("--table", help="one table by name, e.g. horizon_sweep")
+    results.set_defaults(func=cmd_results)
+
+    return parser
+
+
+def main(argv: Sequence[str] | None = None) -> int:
+    parser = build_parser()
+    args = parser.parse_args(argv)
+    _log(args.verbose)
+    try:
+        return int(args.func(args))
+    except KeyboardInterrupt:
+        return 130
+    except (FileNotFoundError, KeyError, ValueError, NotADirectoryError) as exc:
+        print(f"error: {exc}", file=sys.stderr)
+        return 2
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

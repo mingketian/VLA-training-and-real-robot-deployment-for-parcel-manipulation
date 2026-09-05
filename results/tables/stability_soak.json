@@ -1,0 +1,21 @@
+{
+  "test": "stress_infer_h8_30min_smoke",
+  "action_horizon": 8,
+  "duration_min": 30,
+  "runs": 57,
+  "successes": 57,
+  "failures": 0,
+  "first_memory_MiB": 15,
+  "last_memory_MiB": 6631,
+  "max_memory_MiB": 6631,
+  "avg_memory_MiB": 4361.94,
+  "memory_slope_MiB_per_hour": 227.51,
+  "first_avg_latency_s": 0.1985,
+  "last_avg_latency_s": 0.1687,
+  "avg_latency_s": 0.1874,
+  "latency_change_pct": -15.01,
+  "avg_mse": 0.02006,
+  "avg_mae": 0.077082,
+  "max_temperature_C": 81,
+  "avg_temperature_C": 76.47
+}

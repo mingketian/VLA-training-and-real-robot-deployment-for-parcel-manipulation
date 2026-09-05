@@ -1,0 +1,50 @@
+# Bring-up: the first configuration a new checkpoint runs under.
+#
+# Everything here is set to make the robot slow, interruptible and observable, at the
+# cost of throughput. This is the config a policy has to earn its way out of.
+#
+#   parcelvla rollout --config configs/deploy_bringup.yaml
+#
+name: bringup
+description: First rollouts of a new checkpoint, operator at the e-stop.
+task: pick up the plastic bag and lift it
+
+policy:
+  host: 192.168.0.87        # the GPU workstation, not the robot controller
+  port: 5555
+  timeout_s: 5.0
+  max_retries: 2
+
+  # Short chunks during bring-up. The open-loop error inside a chunk grows with its
+  # length (results/tables/horizon_sweep.csv), and during bring-up the point is to see
+  # the policy react, not to minimise inference calls.
+  action_horizon: 8
+
+safety:
+  # 2 cm and 0.1 rad per step: below the embodiment default, so a wild prediction
+  # becomes a slow motion rather than a fast one. Tightening never needs a flag.
+  max_step_translation_m: 0.02
+  max_step_rotation_rad: 0.10
+
+  # The parcel table, measured with the teach pendant.
+  x_range_m: [-0.60, 0.60]
+  y_range_m: [-0.55, 0.55]
+  z_range_m: [0.02, 0.70]
+
+  # Clamp rather than reject: during bring-up you want to see where the policy wanted
+  # to go, and a clamped pose still shows the direction.
+  reject_out_of_bounds: false
+
+  # A policy fighting its bounds is not doing the task. Stop early and look at why.
+  max_guard_events: 12
+
+loop:
+  max_steps: 120
+  control_rate_hz: 10.0
+
+  # A human presses enter between chunks. Nothing moves without that.
+  confirm_each_chunk: true
+
+  # Off during bring-up: the unfiltered chunk is the thing being diagnosed.
+  smooth_chunks: false
+  log_every: 4

@@ -1,0 +1,9 @@
+{
+  "total_parameters": 3144016000,
+  "trainable_parameters": 1620515968,
+  "trainable_percent": 51.54,
+  "tune_llm": false,
+  "tune_visual": false,
+  "tune_projector": true,
+  "tune_diffusion_model": true
+}

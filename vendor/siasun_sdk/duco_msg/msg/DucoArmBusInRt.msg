@@ -1,0 +1,11 @@
+int32[] actual_position_value
+uint32[] digital_inputs
+int32[] load_side_encoder_position
+int32[] velocity_sensor_actual_value
+uint32[] error_code
+int32[] actual_velocity
+uint16[] status_word
+int16[] torque_actual_value
+int16[] motor_actual_current
+int8[] modes_of_operation_display
+int32[] torque_sensor

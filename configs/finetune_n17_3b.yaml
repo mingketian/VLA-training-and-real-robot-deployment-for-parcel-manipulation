@@ -1,0 +1,75 @@
+# Fine-tuning Isaac GR00T N1.7-3B on the parcel dataset.
+#
+# NOTE: this file configures the *upstream* trainer, not this package. It is the
+# settings block for `gr00t/experiment/launch_finetune.py` (entry point
+# `examples/finetune.sh`), recorded here so the run is reproducible from the repo that
+# holds the evaluation and deployment code around it.
+#
+# The choice below is not a preference, it is the only one that fits. All four freeze
+# strategies were measured on one A6000 48 GB (results/tables/freeze_strategies.csv):
+#
+#   strategy                       trainable   max batch   first OOM
+#   projector + action head          51.54%          64         128
+#   + ViT                            64.49%          16          32
+#   + LLM                            87.06%           -           1
+#   full fine-tune                  100.00%           -           1
+#
+# Unfreezing the LLM OOMs at batch=1 — not from activations but from Adam optimizer
+# state on 2.7 B trainable parameters. Full fine-tuning on this card would need FSDP,
+# ZeRO offload or an 8-bit optimizer, none of which were available in the cell.
+#
+model:
+  base: GR00T-N1.7-3B
+  backbone: Cosmos-Reason2-2B
+  path: /home/siasuns2/models/GR00T-N1.7-3B
+  embodiment_tag: OXE_DROID_RELATIVE_EEF_RELATIVE_JOINT
+
+# What is trainable. These four flags are the entire strategy.
+freeze:
+  tune_llm: false           # 1.117 B frozen
+  tune_visual: false        # 0.407 B frozen
+  tune_projector: true
+  tune_diffusion_model: true
+  # -> 1,620,515,968 of 3,144,016,000 trainable = 51.54%
+
+data:
+  dataset_path: data/parcel_v1
+  # 16 during training so the checkpoint can emit chunks at least that long; the
+  # deployed horizon is chosen at inference time and can be shorter, never longer.
+  action_horizon: 16
+  video_delta_indices: [0]  # single frame; see the frame sweep for what more costs
+  image_size: [224, 224]
+
+train:
+  # 64 is the maximum verified batch on this card. Peak memory moved 0.2 GB between
+  # batch=1 and batch=64 (36.62 -> 36.82 GB), so the batch is essentially free here and
+  # the largest one that fits is the right one.
+  batch_size: 64
+  learning_rate: 1.0e-4
+  warmup_ratio: 0.05
+  max_steps: 20000
+  save_steps: 2000
+  weight_decay: 0.01
+  dataloader_num_workers: 8
+
+  # Measured as no help under this strategy: peak memory did not fall, and throughput
+  # did. Gradient checkpointing pays off when activations dominate, and here the
+  # optimizer state does.
+  gradient_checkpointing: false
+
+  bf16: true
+  optimizer: adamw_torch
+
+# LoRA was evaluated and not adopted. Isaac-GR00T has no native QLoRA training entry
+# point — adapters insert cleanly into the action head, but the trainer path around
+# quantised weights was not complete in the version used, and N1.7's diffusion head is
+# not the target LoRA is usually reaching for. Recorded because the question comes up,
+# and because the answer here is "measured, not assumed".
+lora:
+  enabled: false
+  rank: 32
+  alpha: 64
+  target_modules: [action_head]
+  note: >
+    Not used for the deployed checkpoint. See docs/MODEL_AND_TRAINING.md for the
+    memory numbers that made plain action-head fine-tuning the choice.

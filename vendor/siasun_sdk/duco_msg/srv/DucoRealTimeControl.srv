@@ -1,0 +1,13 @@
+string command
+int32 mode
+duco_msg/DucoRealTimeData[] real_data
+float32 filter_bandwidth
+float32 com_lost_time
+
+bool block
+---
+uint32 size
+string response
+int32 task_id
+int32 task_state
+

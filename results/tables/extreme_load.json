@@ -1,0 +1,23 @@
+{
+  "test": "stress_extreme_frames16_h40_10min",
+  "frames": 16,
+  "action_horizon": 40,
+  "duration_min": 10,
+  "runs": 23,
+  "successes": 23,
+  "failures": 0,
+  "max_memory_MiB": 8275,
+  "avg_memory_MiB": 4555.75,
+  "max_temperature_C": 82,
+  "avg_temperature_C": 76,
+  "avg_sm_clock_MHz": 1366.34,
+  "max_power_W": 245.32,
+  "first_avg_latency_s": 0.4091,
+  "last_avg_latency_s": 0.413,
+  "avg_latency_s": 0.4435,
+  "latency_change_pct": 0.95,
+  "avg_mse": 0.119782,
+  "avg_mae": 0.197621,
+  "inference_steps_per_s": 2.25,
+  "action_steps_per_s": 90.2
+}

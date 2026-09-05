@@ -1,0 +1,47 @@
+[build-system]
+requires = ["setuptools>=68", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "parcelvla"
+version = "0.1.0"
+description = "GR00T N1.7 vision-language-action policies on a dual-arm SIASUN cobot"
+readme = "README.md"
+requires-python = ">=3.10"
+license = { text = "Proprietary" }
+authors = [{ name = "Mingke Tian" }]
+keywords = ["robotics", "vla", "gr00t", "manipulation", "imitation-learning", "dagger", "ros2"]
+classifiers = [
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.12",
+    "Topic :: Scientific/Engineering :: Artificial Intelligence",
+    "Private :: Do Not Upload",
+]
+dependencies = ["numpy>=1.24", "pyyaml>=6.0"]
+
+[project.optional-dependencies]
+robot = ["pyrealsense2>=2.54", "opencv-python>=4.8", "scipy>=1.11"]
+train = ["torch>=2.3", "transformers>=4.46", "peft>=0.11", "datasets>=2.19"]
+teleop = ["pyspacemouse>=1.1", "hidapi>=0.14"]
+viz = ["matplotlib>=3.8"]
+dev = ["pytest>=8.0", "ruff>=0.5"]
+all = ["parcelvla[robot,train,teleop,viz,dev]"]
+
+[project.scripts]
+parcelvla = "parcelvla.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py310"
+src = ["src", "tools", "tests"]
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "UP", "B", "C4", "SIM"]
+ignore = ["E501", "B008"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src"]

@@ -1,0 +1,5 @@
+module,params_B,fp32_GB,fp16_GB
+action_head,1.62,6.0369,3.0184
+llm_backbone,1.117,4.1594,2.0797
+vision_encoder,0.407,1.516,0.758
+total,3.144,11.7124,5.8562

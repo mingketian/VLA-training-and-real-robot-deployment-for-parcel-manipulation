@@ -1,0 +1,20 @@
+{
+  "action_horizon": 8,
+  "trajectories": 2,
+  "action_dim": 17,
+  "state_frames_traj2": 411,
+  "gt_action_frames": 200,
+  "avg_mse": 0.02006,
+  "avg_mae": 0.077082,
+  "traj2_mse": 0.03685898353288088,
+  "traj2_mae": 0.11659365978509467,
+  "model_load_s": 10.667,
+  "dataset_load_s": 0.0016,
+  "total_inference_s": 10.6709,
+  "total_inference_steps": 48,
+  "avg_inference_s": 0.2223,
+  "min_inference_s": 0.1625,
+  "max_inference_s": 0.2999,
+  "p90_inference_s": 0.2828,
+  "first_action_latency_s": 0.7138
+}

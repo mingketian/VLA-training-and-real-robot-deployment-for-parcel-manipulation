@@ -1,0 +1,9 @@
+{
+  "source": "Siasun Robotics internship, Jun-Aug 2025",
+  "hardware": "NVIDIA RTX A6000 48GB",
+  "model": "Isaac GR00T-N1.7-3B (backbone Cosmos-Reason2-2B)",
+  "dataset": "demo_data/droid_sample",
+  "embodiment_tag": "OXE_DROID_RELATIVE_EEF_RELATIVE_JOINT",
+  "inference_mode": "pytorch",
+  "notes": "reference/original/benchmark_notes_zh.md"
+}

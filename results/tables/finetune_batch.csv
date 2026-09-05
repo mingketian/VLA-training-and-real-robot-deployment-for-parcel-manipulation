@@ -1,0 +1,8 @@
+batch_size,status,max_memory_GB,samples_per_s,steps_per_s,train_loss
+1,success,36.6162,0.038,0.038,0.2339
+2,success,36.7334,0.064,0.032,0.7406
+4,success,36.7979,0.124,0.031,0.488
+8,success,36.5928,0.263,0.033,0.4211
+16,success,36.6377,0.479,0.03,0.3964
+32,success,36.7354,0.991,0.031,0.3992
+64,success,36.8193,1.875,0.029,0.3959

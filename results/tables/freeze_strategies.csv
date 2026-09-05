@@ -1,0 +1,5 @@
+strategy,trains,trainable_parameters,trainable_percent,max_verified_batch,first_oom_batch,batch1_peak_GB,max_batch_peak_GB
+action_head_default,projector + diffusion action head,1620515968,51.54,64,128,36.6162,36.8193
+freeze_llm,ViT + projector + action head,2027473024,64.49,16,32,42.52,43.5791
+freeze_vit,LLM + projector + action head,2737058944,87.06,0,1,47.39,47.39
+full,everything,3144016000,100.0,0,1,47.3975,47.3975

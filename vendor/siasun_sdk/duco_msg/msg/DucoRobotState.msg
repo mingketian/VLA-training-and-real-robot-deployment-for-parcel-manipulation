@@ -1,0 +1,29 @@
+float32[] actual_joint_pos
+float32[] actual_joint_vel
+float32[] actual_joint_acc
+float32[] actual_joint_torq
+float32[] auxiliary_joint_pos
+float32[] auxiliary_joint_vel
+float32[] auxiliary_joint_acc
+float32[] auxiliary_joint_torq
+float32[] target_joint_pos
+float32[] target_joint_vel
+float32[] target_joint_acc
+float32[] target_joint_torq
+float32[] actual_joint_temp
+float32[] actual_joint_current
+uint32[] servo_errid
+uint32[] servo_statusword
+float32[] actual_tcp_pose
+float32[] actual_tcp_vel
+float32[] actual_tcp_acc
+float32[] target_tcp_pose
+float32[] target_tcp_vel
+float32[] target_tcp_acc
+
+float32[] current_tool_load
+float32[] current_tcp_offset
+float32[] current_wobj
+
+uint32[] robot_state
+uint32[] program_state

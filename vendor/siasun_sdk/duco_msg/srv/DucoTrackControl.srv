@@ -1,0 +1,14 @@
+string command
+string name
+float32[] data_1
+float32 speed
+float32 acc
+string tool
+string wobj
+bool block
+---
+uint32 size
+string response
+
+
+

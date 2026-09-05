@@ -1,0 +1,6 @@
+precision,theoretical_GB,measured_footprint_GB,measured_peak_GB
+fp32,11.7124,,
+fp16_bf16,5.8562,,
+fp8,2.9281,,
+int8,2.9281,3.53,4.18
+int4,1.464,2.36,3.22
