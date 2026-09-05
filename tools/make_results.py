@@ -122,6 +122,78 @@ ROTATION_APPROXIMATION = [
     (0.350, 20.05, 19.4194),
 ]
 
+# LoRA target-module inventory and adapter sizing. Read directly from the N1.7-3B
+# safetensors: 472 linear weight matrices scanned, grouped by target, and priced at
+# rank = 8/16/32/64 via params = rank x (in_features + out_features).
+#
+# These are ESTIMATES of adapter size, not measurements of a training run. No real LoRA
+# rank sweep was completed - the Isaac-GR00T version in use had no stable LoRA-only PEFT
+# training entry point, and the QLoRA/PEFT patch never trained cleanly. The estimates are
+# committed because they are what decides whether the direction is worth the plumbing;
+# the training results are absent because they were never obtained.
+LORA_SCAN = {
+    "linear_matrices_scanned": 472,
+    "formula": "params = rank * (in_features + out_features)",
+    "alpha_rule": "alpha = 2 * rank",
+    "matched_modules": {
+        "llm_only": 112,
+        "vision_only": 104,
+        "action_head_common": 216,
+    },
+    "targets": {
+        "llm_only": ["q_proj", "k_proj", "v_proj", "o_proj",
+                     "gate_proj", "up_proj", "down_proj"],
+        "vision_only": ["qkv", "proj", "linear_fc1", "linear_fc2"],
+        "action_head_common": ["to_q", "to_k", "to_v", "to_out.0",
+                               "ff.net.0.proj", "ff.net.2"],
+    },
+    "completed": [
+        "target module inventory",
+        "trainable-parameter estimate per rank",
+        "adapter weight memory per rank",
+    ],
+    "not_completed": [
+        "real training memory per rank",
+        "convergence speed per rank",
+        "open-loop MSE/MAE per rank",
+        "real effect of alpha",
+    ],
+    "blocker": (
+        "no stable LoRA-only PEFT training entry point in the Isaac-GR00T version used; "
+        "the manual QLoRA/PEFT patch never trained cleanly"
+    ),
+}
+
+LORA_RANKS = [
+    ("llm_only", 8, 4_980_736, 9.50, 19.00, 16),
+    ("llm_only", 16, 9_961_472, 19.00, 38.00, 32),
+    ("llm_only", 32, 19_922_944, 38.00, 76.00, 64),
+    ("llm_only", 64, 39_845_888, 76.00, 152.00, 128),
+    ("vision_only", 8, 3_604_480, 6.88, 13.75, 16),
+    ("vision_only", 16, 7_208_960, 13.75, 27.50, 32),
+    ("vision_only", 32, 14_417_920, 27.50, 55.00, 64),
+    ("vision_only", 64, 28_835_840, 55.00, 110.00, 128),
+    ("action_head_common", 8, 8_388_608, 16.00, 32.00, 16),
+    ("action_head_common", 16, 16_777_216, 32.00, 64.00, 32),
+    ("action_head_common", 32, 33_554_432, 64.00, 128.00, 64),
+    ("action_head_common", 64, 67_108_864, 128.00, 256.00, 128),
+]
+
+# Which quantised formats the full VLA can actually run in, as opposed to which ones a
+# weight-size calculator will happily quote a number for.
+QUANTIZATION_SUPPORT = [
+    ("fp32", "runs", 11.7124, "", "reference precision"),
+    ("fp16_bf16", "runs", 5.8562, "", "the deployed precision"),
+    ("fp8", "not_supported", 2.9281, "",
+     "needs Hopper plus an official FP8 path or TransformerEngine adaptation"),
+    ("int8", "runs", 2.9281, 3.53, "loaded; measured footprint above the theoretical"),
+    ("int4", "runs", 1.4640, 2.36, "loaded; measured footprint above the theoretical"),
+    ("gguf_awq_gptq_q4", "not_supported", 1.4640, "",
+     "no directly runnable format for the full GR00T-N1.7 VLA; a Q4 number can be "
+     "quoted for an LLM-backbone-only or custom conversion, and that is a different "
+     "model"),
+]
+
 TRAINABLE = {
     "total_parameters": 3_144_016_000,
     "trainable_parameters": 1_620_515_968,
@@ -153,6 +225,7 @@ STABILITY_SOAK = {
     "avg_mae": 0.077082,
     "max_temperature_C": 81,
     "avg_temperature_C": 76.47,
+    "max_power_W": 199.77,
 }
 
 # ── 8. extreme single-process load ────────────────────────────────────────
@@ -294,6 +367,19 @@ def main() -> None:
         ROTATION_APPROXIMATION,
     )
 
+    write_csv(
+        "lora_ranks.csv",
+        ["target_group", "rank", "trainable_params", "fp16_adapter_MB",
+         "fp32_adapter_MB", "alpha_typical"],
+        LORA_RANKS,
+    )
+    write_csv(
+        "quantization_support.csv",
+        ["precision", "status", "theoretical_GB", "measured_footprint_GB", "note"],
+        QUANTIZATION_SUPPORT,
+    )
+
+    write_json("lora_scan.json", LORA_SCAN)
     write_json("trainable_parameters.json", TRAINABLE)
     write_json("stability_soak.json", STABILITY_SOAK)
     write_json("extreme_load.json", EXTREME_LOAD)

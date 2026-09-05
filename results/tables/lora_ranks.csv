@@ -1,0 +1,13 @@
+target_group,rank,trainable_params,fp16_adapter_MB,fp32_adapter_MB,alpha_typical
+llm_only,8,4980736,9.5,19.0,16
+llm_only,16,9961472,19.0,38.0,32
+llm_only,32,19922944,38.0,76.0,64
+llm_only,64,39845888,76.0,152.0,128
+vision_only,8,3604480,6.88,13.75,16
+vision_only,16,7208960,13.75,27.5,32
+vision_only,32,14417920,27.5,55.0,64
+vision_only,64,28835840,55.0,110.0,128
+action_head_common,8,8388608,16.0,32.0,16
+action_head_common,16,16777216,32.0,64.0,32
+action_head_common,32,33554432,64.0,128.0,64
+action_head_common,64,67108864,128.0,256.0,128

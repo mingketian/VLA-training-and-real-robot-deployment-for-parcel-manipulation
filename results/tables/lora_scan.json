@@ -1,0 +1,47 @@
+{
+  "linear_matrices_scanned": 472,
+  "formula": "params = rank * (in_features + out_features)",
+  "alpha_rule": "alpha = 2 * rank",
+  "matched_modules": {
+    "llm_only": 112,
+    "vision_only": 104,
+    "action_head_common": 216
+  },
+  "targets": {
+    "llm_only": [
+      "q_proj",
+      "k_proj",
+      "v_proj",
+      "o_proj",
+      "gate_proj",
+      "up_proj",
+      "down_proj"
+    ],
+    "vision_only": [
+      "qkv",
+      "proj",
+      "linear_fc1",
+      "linear_fc2"
+    ],
+    "action_head_common": [
+      "to_q",
+      "to_k",
+      "to_v",
+      "to_out.0",
+      "ff.net.0.proj",
+      "ff.net.2"
+    ]
+  },
+  "completed": [
+    "target module inventory",
+    "trainable-parameter estimate per rank",
+    "adapter weight memory per rank"
+  ],
+  "not_completed": [
+    "real training memory per rank",
+    "convergence speed per rank",
+    "open-loop MSE/MAE per rank",
+    "real effect of alpha"
+  ],
+  "blocker": "no stable LoRA-only PEFT training entry point in the Isaac-GR00T version used; the manual QLoRA/PEFT patch never trained cleanly"
+}

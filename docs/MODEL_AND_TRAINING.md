@@ -110,30 +110,111 @@ dominates; this is not one.
 
 ---
 
-## LoRA: evaluated, not adopted
+## LoRA: scoped, priced, and not adopted
 
-LoRA and QLoRA were the obvious lever to reach for, given that full fine-tuning OOMs.
-The answer here is "measured, not assumed", and it is a negative result:
+LoRA was the obvious lever to reach for, given that full fine-tuning OOMs. It was taken
+seriously enough to inventory and price, and then not adopted — for reasons that are
+worth separating into *what was measured*, *what was blocked*, and *what was simply not
+needed*.
 
-- **There is no native QLoRA training path in the Isaac-GR00T version used.** Adapters
-  insert into the action head cleanly enough (`finetune_config.py`,
-  `launch_finetune.py`), but the trainer path around quantised base weights was not
-  complete, and finishing it was not the internship's task.
-- **The memory pressure is in the wrong place for it.** LoRA's saving is on optimizer
-  state for the modules it wraps. The module that has to be trained here is the 1.62 B
-  diffusion action head — the very part a low-rank adapter is least suited to, and the
-  part that most of the parameter count lives in.
-- **N1.7's design does not lean that way.** The upstream guidance for this checkpoint
-  is full-parameter or head fine-tuning rather than adapters.
+### What was measured: the target inventory
 
-Meanwhile the default strategy already fits at batch 64 with 11 GB to spare, so the
-problem LoRA would solve does not exist on this configuration. The config file keeps a
-disabled LoRA block with the settings that were tested, so the question does not have
-to be re-opened from scratch.
+The N1.7-3B safetensors were read directly and **472 linear weight matrices** scanned,
+grouped by the three places an adapter could plausibly go, and priced at four ranks via
+`params = rank × (in_features + out_features)`:
 
-`configs/finetune_n17_3b.yaml` records all of the above.
+| Target group | Modules matched | Targets |
+|---|---:|---|
+| LLM only | 112 | `q_proj` `k_proj` `v_proj` `o_proj` `gate_proj` `up_proj` `down_proj` |
+| Vision only | 104 | `qkv` `proj` `linear_fc1` `linear_fc2` |
+| Action head | 216 | `to_q` `to_k` `to_v` `to_out.0` `ff.net.0.proj` `ff.net.2` |
+
+| Rank | LLM only | Vision only | Action head | FP16 adapter (action head) |
+|---:|---:|---:|---:|---:|
+| 8 | 4.98 M | 3.60 M | 8.39 M | 16 MB |
+| 16 | 9.96 M | 7.21 M | 16.78 M | 32 MB |
+| 32 | 19.92 M | 14.42 M | 33.55 M | 64 MB |
+| 64 | 39.85 M | 28.84 M | 67.11 M | 128 MB |
+
+Typical `alpha = 2 × rank`. Full table in `results/tables/lora_ranks.csv`, inventory in
+`lora_scan.json`.
+
+**The adapters themselves are tiny.** Even the largest configuration measured — action
+head, rank 64 — is 67 M trainable parameters and a 128 MB FP16 adapter, against the
+1.62 B trainable parameters of plain head fine-tuning. On paper that is a 24× reduction
+in what the optimizer has to carry.
+
+That number is also the reason to be careful with it: adapter weight memory is not
+training memory. The base model, activations, gradients and optimizer states are all
+still there, and only the last two shrink.
+
+### What was blocked
+
+**No real rank sweep was run.** Not memory, not convergence, not open-loop MSE/MAE, not
+the effect of alpha. The Isaac-GR00T version in use had no stable LoRA-only PEFT training
+entry point, and the manual QLoRA/PEFT patch never trained cleanly.
+
+This is stated rather than papered over. An estimate of adapter size is not a result
+about fine-tuning quality, and presenting the first as if it were the second is the
+easiest way to overstate this kind of work.
+
+### What was not needed
+
+The default strategy already fits at batch 64 with 11 GB of headroom on the card. The
+problem LoRA solves — *the optimizer state does not fit* — does not exist on this
+configuration. It would matter on a smaller card, or if the LLM had to be adapted, and
+the inventory above is exactly what a future attempt would start from.
+
+There is also a design argument against it here. LoRA's saving is on optimizer state for
+the modules it wraps, and the module that has to be trained for this task is the 1.62 B
+diffusion action head — a low-rank adapter is not obviously the right fit for a diffusion
+head, and upstream guidance for this checkpoint favours full-parameter or head
+fine-tuning over adapters.
+
+`configs/finetune_n17_3b.yaml` keeps a disabled LoRA block with the settings that were
+scoped, so the question does not have to be re-opened from scratch.
 
 ---
+
+## Quantisation: which formats actually run
+
+A weight-size calculator will quote a number for any precision. Whether the full VLA
+*runs* in it is a separate question, and the two get conflated constantly:
+
+| Precision | Status | Theoretical | Measured footprint |
+|---|---|---:|---:|
+| FP32 | runs | 11.712 GB | — |
+| FP16 / BF16 | runs | 5.856 GB | — |
+| FP8 | **not supported** | 2.928 GB | — |
+| INT8 | runs | 2.928 GB | 3.53 GB |
+| INT4 | runs | 1.464 GB | 2.36 GB |
+| GGUF / AWQ / GPTQ Q4 | **not supported** | 1.464 GB | — |
+
+FP8 needs a Hopper card plus an official FP8 path or TransformerEngine adaptation;
+neither was available, so no FP8 training conclusion is drawn.
+
+GGUF, AWQ and GPTQ have no directly runnable format for the full GR00T-N1.7 VLA. A Q4
+figure can be quoted for an LLM-backbone-only conversion, but that is a different model
+and the 1.464 GB belongs to it, not to this one. It is recorded as a **direction**, not
+as a capability.
+
+---
+
+## Model scale, for sizing a future run
+
+The internship measured one checkpoint. For context on where it sits:
+
+| Tier | Parameters | Example |
+|---|---|---|
+| Light | 3 B, 7 B | Isaac GR00T N1.7-3B **(measured here)** |
+| Mid | 13 B | — |
+| Large | > 13 B | — |
+
+**Only the 3B checkpoint was benchmarked.** Everything under `results/tables/` is 3B on
+one A6000 48 GB. A 7B variant would roughly double the weight memory and the 16-bytes-per
+-trainable-parameter arithmetic applies unchanged — which puts head-only fine-tuning of a
+7B model at the edge of a 48 GB card and full fine-tuning well past it — but that is a
+projection from the model above, not a measurement, and it is not presented as one.
 
 ## Training-time horizon versus deployed horizon
 

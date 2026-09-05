@@ -297,7 +297,7 @@ footer .name { color: var(--ink); font-weight: 600; }
       <span class="chip">policy <b>GR00T N1.7-3B</b></span>
       <span class="chip t">control <b>10 Hz · H=16</b></span>
       <span class="chip t">action <b>7-d · 6 EEF + 1 gripper</b></span>
-      <span class="chip o">tests <b>329 passing</b></span>
+      <span class="chip o">tests <b>338 passing</b></span>
     </div>
     <div class="actions">
       <a class="btn btn-primary" href="https://github.com/mingketian/VLA-training-and-real-robot-deployment-for-parcel-manipulation">Repository</a>
@@ -602,7 +602,9 @@ footer .name { color: var(--ink); font-weight: 600; }
       The grasp-and-lift success rates were <b>reported</b> from SIASUN's proprietary
       hardware with their parcels and are not reproducible here. The residual RL layer is
       <b>designed and tested</b> but no closed-loop RL success rates are claimed, because
-      none were measured.
+      none were measured. <a href="https://github.com/mingketian/VLA-training-and-real-robot-deployment-for-parcel-manipulation/blob/main/docs/COVERAGE.md">COVERAGE.md</a>
+      maps every item in the source material to where it lives, including the ones that
+      were never measured.
     </div>
   </div>
 </section>
@@ -615,12 +617,12 @@ footer .name { color: var(--ink); font-weight: 600; }
       Every module imports and runs without a robot, a GPU or a network. Hardware sits
       behind protocols with in-memory implementations, so the logic that decides
       <em>what to send</em> is tested separately from the code that sends it — which is
-      why 329 tests run in about a second on a laptop.
+      why 338 tests run in about a second on a laptop.
     </p>
 
 <pre><span class="c"># install</span>
 pip install -e <span class="p">".[dev,viz]"</span>
-pytest                                       <span class="c"># 329 tests, ~1 s</span>
+pytest                                       <span class="c"># 338 tests, ~1 s</span>
 
 <span class="c"># explore</span>
 parcelvla embodiment                         <span class="c"># arms, hands, waist, base, cameras</span>
@@ -669,6 +671,12 @@ parcelvla dagger     rollouts/r1 --out data/corrections_r1</pre>
       </a>
       <a class="doc" href="https://github.com/mingketian/VLA-training-and-real-robot-deployment-for-parcel-manipulation/blob/main/docs/RL.md">
         <span class="t">RL</span><span class="d">Reward design, bounded residual policy, gated rounds</span>
+      </a>
+      <a class="doc" href="https://github.com/mingketian/VLA-training-and-real-robot-deployment-for-parcel-manipulation/blob/main/docs/RELATED_WORK.md">
+        <span class="t">RELATED_WORK</span><span class="d">Where each decision sits in the VLA literature</span>
+      </a>
+      <a class="doc" href="https://github.com/mingketian/VLA-training-and-real-robot-deployment-for-parcel-manipulation/blob/main/docs/COVERAGE.md">
+        <span class="t">COVERAGE</span><span class="d">Every source item mapped, including what was never measured</span>
       </a>
     </div>
   </div>

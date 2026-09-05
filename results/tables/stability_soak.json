@@ -17,5 +17,6 @@
   "avg_mse": 0.02006,
   "avg_mae": 0.077082,
   "max_temperature_C": 81,
-  "avg_temperature_C": 76.47
+  "avg_temperature_C": 76.47,
+  "max_power_W": 199.77
 }

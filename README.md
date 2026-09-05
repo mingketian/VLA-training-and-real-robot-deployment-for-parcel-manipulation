@@ -18,7 +18,7 @@ NVIDIA Isaac GR00T N1.7 → 7-DoF task policy → relative-EEF control → close
 [![Control](https://img.shields.io/badge/control-10%20Hz%20·%20H%3D16-0d857c?style=flat-square&labelColor=14131a)](docs/ARCHITECTURE.md)
 [![Stack](https://img.shields.io/badge/stack-ROS%202%20Humble%20·%20PyTorch-0d857c?style=flat-square&labelColor=14131a)](docs/DEPLOYMENT.md)
 [![Action](https://img.shields.io/badge/action-7--d%20·%206%20EEF%20%2B%201%20gripper-9a6a05?style=flat-square&labelColor=14131a)](docs/TASK.md)
-[![Tests](https://img.shields.io/badge/tests-329%20passing-a12f52?style=flat-square&labelColor=14131a)](tests/)
+[![Tests](https://img.shields.io/badge/tests-338%20passing-a12f52?style=flat-square&labelColor=14131a)](tests/)
 [![Python](https://img.shields.io/badge/python-3.10%2B-a12f52?style=flat-square&labelColor=14131a)](pyproject.toml)
 
 </div>
@@ -275,7 +275,9 @@ first-action latency 0.7138 s · MSE 0.020060 · MAE 0.077082
 > are claimed**, because none were measured.
 >
 > `python tools/make_architecture.py --check` fails the build if a figure quotes a number
-> its table no longer supports.
+> its table no longer supports, and [`docs/COVERAGE.md`](docs/COVERAGE.md) maps every item
+> in the source material to where it lives — **including the ones that were never
+> measured**, so an absence never has to be reverse-engineered.
 
 <br>
 
@@ -289,7 +291,7 @@ first-action latency 0.7138 s · MSE 0.020060 · MAE 0.077082
 git clone https://github.com/mingketian/VLA-training-and-real-robot-deployment-for-parcel-manipulation.git
 cd VLA-training-and-real-robot-deployment-for-parcel-manipulation
 pip install -e ".[dev,viz]"
-pytest                                     # 329 tests, no robot, no GPU, ~1 s
+pytest                                     # 338 tests, no robot, no GPU, ~1 s
 ```
 
 Nothing below needs hardware.
@@ -379,12 +381,12 @@ src/parcelvla/
 
 assets/platform/    the cell and the robot
 configs/            bring-up, deployed, DAgger round, fine-tuning
-docs/               nine documents, one per stage
-results/tables/     15 committed tables — measured runs, plus one computed property
+docs/               eleven documents, one per stage plus coverage and related work
+results/tables/     18 committed tables — measured, computed, and explicitly not-measured
 results/figures/    seven figures, regenerated from the tables
 reference/original/ the deployed scripts and benchmark log, preserved unmodified
 vendor/siasun_sdk/  duco_msg message and service definitions
-tests/              329 tests
+tests/              338 tests
 tools/              table, figure and diagram generators
 ```
 
@@ -407,6 +409,8 @@ tools/              table, figure and diagram generators
 | [**DEPLOYMENT**](docs/DEPLOYMENT.md) | The SIASUN stack, the bridge, guards, bring-up procedure |
 | [**DAGGER**](docs/DAGGER.md) | Covariate shift, detection, takeover, aggregation, results |
 | [**RL**](docs/RL.md) | Reward design, bounded residual policy, gated rounds |
+| [**RELATED_WORK**](docs/RELATED_WORK.md) | Where each decision sits in the VLA literature |
+| [**COVERAGE**](docs/COVERAGE.md) | Every source item mapped — **including what was never measured** |
 
 <br>
 
@@ -425,7 +429,7 @@ and an industrial controller's input convention.
 
 Every module imports and runs without a robot, a GPU or a network. Hardware sits behind
 protocols with in-memory implementations, so the logic that decides *what to send* is
-tested separately from the code that sends it. That is why 329 tests run in about a
+tested separately from the code that sends it. That is why 338 tests run in about a
 second on a laptop.
 
 The proprietary parts of the cell are not here. Camera serials, controller addresses and

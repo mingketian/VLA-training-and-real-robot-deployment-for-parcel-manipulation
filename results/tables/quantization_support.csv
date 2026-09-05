@@ -1,0 +1,7 @@
+precision,status,theoretical_GB,measured_footprint_GB,note
+fp32,runs,11.7124,,reference precision
+fp16_bf16,runs,5.8562,,the deployed precision
+fp8,not_supported,2.9281,,needs Hopper plus an official FP8 path or TransformerEngine adaptation
+int8,runs,2.9281,3.53,loaded; measured footprint above the theoretical
+int4,runs,1.464,2.36,loaded; measured footprint above the theoretical
+gguf_awq_gptq_q4,not_supported,1.464,,"no directly runnable format for the full GR00T-N1.7 VLA; a Q4 number can be quoted for an LLM-backbone-only or custom conversion, and that is a different model"

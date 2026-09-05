@@ -2,8 +2,10 @@
 
 from __future__ import annotations
 
+import json
 import math
 import random
+from pathlib import Path
 
 import pytest
 
@@ -596,6 +598,94 @@ class TestTrainingPlan:
         assert payload["trainable_percent"] == pytest.approx(51.54, abs=0.01)
         assert payload["fits"] is True
         assert "calibration point" in DEPLOYED_PLAN.describe()
+
+
+class TestSourceCoverage:
+    """The committed tables must keep saying what the source log said.
+
+    These are not tests of behaviour; they are tests that a transcription has not
+    drifted, and that the things which were *not* measured stay marked that way. The
+    second half matters more: an absence is what a reader is most likely to misread.
+    """
+
+    TABLES = Path(__file__).resolve().parent.parent / "results" / "tables"
+
+    def read_csv(self, name: str) -> list[dict[str, str]]:
+        import csv
+
+        with (self.TABLES / name).open(encoding="utf-8") as handle:
+            return list(csv.DictReader(handle))
+
+    def read_json(self, name: str) -> dict:
+        return json.loads((self.TABLES / name).read_text(encoding="utf-8"))
+
+    def test_the_lora_inventory_is_recorded(self) -> None:
+        scan = self.read_json("lora_scan.json")
+        assert scan["linear_matrices_scanned"] == 472
+        assert scan["matched_modules"] == {
+            "llm_only": 112, "vision_only": 104, "action_head_common": 216
+        }
+
+    def test_lora_sizing_follows_its_own_formula(self) -> None:
+        """params scale linearly in rank; a transcription slip breaks that immediately."""
+        rows = self.read_csv("lora_ranks.csv")
+        by_group: dict[str, dict[int, int]] = {}
+        for row in rows:
+            by_group.setdefault(row["target_group"], {})[int(row["rank"])] = int(
+                row["trainable_params"]
+            )
+
+        assert len(by_group) == 3
+        for group, ranks in by_group.items():
+            base = ranks[8] / 8
+            for rank, params in ranks.items():
+                assert params == pytest.approx(base * rank, rel=1e-9), group
+
+    def test_the_lora_adapter_is_far_smaller_than_head_fine_tuning(self) -> None:
+        rows = self.read_csv("lora_ranks.csv")
+        largest = max(int(row["trainable_params"]) for row in rows)
+        assert largest < MEASURED_STRATEGIES[FreezeStrategy.ACTION_HEAD]["trainable"] / 20
+
+    def test_the_lora_sweep_is_recorded_as_not_run(self) -> None:
+        """Adapter sizing is an estimate; presenting it as a training result would not be."""
+        scan = self.read_json("lora_scan.json")
+        assert scan["not_completed"]
+        assert any("convergence" in item for item in scan["not_completed"])
+        assert scan["blocker"]
+
+    def test_unsupported_quantisation_formats_stay_unsupported(self) -> None:
+        rows = {row["precision"]: row for row in self.read_csv("quantization_support.csv")}
+        assert rows["fp8"]["status"] == "not_supported"
+        assert rows["gguf_awq_gptq_q4"]["status"] == "not_supported"
+        assert rows["int4"]["status"] == "runs"
+
+    def test_a_quoted_weight_size_is_not_a_capability(self) -> None:
+        """Every format has a theoretical size; only some of them load."""
+        rows = self.read_csv("quantization_support.csv")
+        unsupported = [row for row in rows if row["status"] == "not_supported"]
+        assert unsupported
+        for row in unsupported:
+            assert float(row["theoretical_GB"]) > 0
+            assert row["measured_footprint_GB"] == ""
+
+    def test_concurrency_beyond_three_stays_not_tested(self) -> None:
+        rows = {row["processes"]: row for row in self.read_csv("concurrency.csv")}
+        assert rows["4"]["status"] == "not_tested"
+        assert rows["4"]["peak_memory_MiB"] == ""
+
+    def test_the_soak_records_power_and_temperature(self) -> None:
+        soak = self.read_json("stability_soak.json")
+        assert soak["max_power_W"] == pytest.approx(199.77)
+        assert soak["max_temperature_C"] == 81
+
+    def test_every_committed_table_is_referenced_by_a_document(self) -> None:
+        """A table nobody points at is a table nobody will read."""
+        docs = Path(__file__).resolve().parent.parent / "docs"
+        prose = "\n".join(path.read_text(encoding="utf-8") for path in docs.glob("*.md"))
+        for table in sorted(self.TABLES.iterdir()):
+            if table.name == "provenance.json":
+                continue
+            assert table.name in prose, f"{table.name} is committed but never referenced"
 
 
 class TestConvergenceGate:
