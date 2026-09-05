@@ -6,7 +6,7 @@
   <rdf:RDF xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:cc="http://creativecommons.org/ns#" xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#">
    <cc:Work>
     <dc:type rdf:resource="http://purl.org/dc/dcmitype/StillImage"/>
-    <dc:date>2026-09-05T14:14:50.037597</dc:date>
+    <dc:date>2026-09-05T19:23:31.039928</dc:date>
     <dc:format>image/svg+xml</dc:format>
     <dc:creator>
      <cc:Agent>
@@ -26,7 +26,7 @@ L 588.972187 397.408
 L 588.972187 -0 
 L 0 -0 
 z
-" style="fill: #fcfcfb"/>
+" style="fill: #fbfaf9"/>
   </g>
   <g id="axes_1">
    <g id="patch_2">
@@ -35,129 +35,129 @@ L 577.44 287.2105
 L 577.44 54.3625 
 L 75.24 54.3625 
 z
-" style="fill: #fcfcfb"/>
+" style="fill: #fbfaf9"/>
    </g>
    <g id="matplotlib.axis_1">
     <g id="xtick_1">
      <g id="line2d_1">
       <path d="M 75.24 287.2105 
 L 75.24 54.3625 
-" clip-path="url(#pe24dc9e7ce)" style="fill: none; stroke: #e8e7e2; stroke-width: 0.8; stroke-linecap: square"/>
+" clip-path="url(#pf1e5bcda91)" style="fill: none; stroke: #e9e7ee; stroke-width: 0.8; stroke-linecap: square"/>
      </g>
      <g id="line2d_2"/>
      <g id="text_1">
-      <text style="font-size: 9px; font-family: 'Helvetica Neue', 'Helvetica', 'Arial', 'DejaVu Sans', sans-serif; text-anchor: middle; fill: #52514e" x="75.24" y="299.2785" transform="rotate(-0 75.24 299.2785)">0.0</text>
+      <text style="font-size: 9px; font-family: 'Helvetica Neue', 'Helvetica', 'Arial', 'DejaVu Sans', sans-serif; text-anchor: middle; fill: #4a4757" x="75.24" y="299.2785" transform="rotate(-0 75.24 299.2785)">0.0</text>
      </g>
     </g>
     <g id="xtick_2">
      <g id="line2d_3">
       <path d="M 136.862051 287.2105 
 L 136.862051 54.3625 
-" clip-path="url(#pe24dc9e7ce)" style="fill: none; stroke: #e8e7e2; stroke-width: 0.8; stroke-linecap: square"/>
+" clip-path="url(#pf1e5bcda91)" style="fill: none; stroke: #e9e7ee; stroke-width: 0.8; stroke-linecap: square"/>
      </g>
      <g id="line2d_4"/>
      <g id="text_2">
-      <text style="font-size: 9px; font-family: 'Helvetica Neue', 'Helvetica', 'Arial', 'DejaVu Sans', sans-serif; text-anchor: middle; fill: #52514e" x="136.862051" y="299.2785" transform="rotate(-0 136.862051 299.2785)">0.5</text>
+      <text style="font-size: 9px; font-family: 'Helvetica Neue', 'Helvetica', 'Arial', 'DejaVu Sans', sans-serif; text-anchor: middle; fill: #4a4757" x="136.862051" y="299.2785" transform="rotate(-0 136.862051 299.2785)">0.5</text>
      </g>
     </g>
     <g id="xtick_3">
      <g id="line2d_5">
       <path d="M 198.484103 287.2105 
 L 198.484103 54.3625 
-" clip-path="url(#pe24dc9e7ce)" style="fill: none; stroke: #e8e7e2; stroke-width: 0.8; stroke-linecap: square"/>
+" clip-path="url(#pf1e5bcda91)" style="fill: none; stroke: #e9e7ee; stroke-width: 0.8; stroke-linecap: square"/>
      </g>
      <g id="line2d_6"/>
      <g id="text_3">
-      <text style="font-size: 9px; font-family: 'Helvetica Neue', 'Helvetica', 'Arial', 'DejaVu Sans', sans-serif; text-anchor: middle; fill: #52514e" x="198.484103" y="299.2785" transform="rotate(-0 198.484103 299.2785)">1.0</text>
+      <text style="font-size: 9px; font-family: 'Helvetica Neue', 'Helvetica', 'Arial', 'DejaVu Sans', sans-serif; text-anchor: middle; fill: #4a4757" x="198.484103" y="299.2785" transform="rotate(-0 198.484103 299.2785)">1.0</text>
      </g>
     </g>
     <g id="xtick_4">
      <g id="line2d_7">
       <path d="M 260.106154 287.2105 
 L 260.106154 54.3625 
-" clip-path="url(#pe24dc9e7ce)" style="fill: none; stroke: #e8e7e2; stroke-width: 0.8; stroke-linecap: square"/>
+" clip-path="url(#pf1e5bcda91)" style="fill: none; stroke: #e9e7ee; stroke-width: 0.8; stroke-linecap: square"/>
      </g>
      <g id="line2d_8"/>
      <g id="text_4">
-      <text style="font-size: 9px; font-family: 'Helvetica Neue', 'Helvetica', 'Arial', 'DejaVu Sans', sans-serif; text-anchor: middle; fill: #52514e" x="260.106154" y="299.2785" transform="rotate(-0 260.106154 299.2785)">1.5</text>
+      <text style="font-size: 9px; font-family: 'Helvetica Neue', 'Helvetica', 'Arial', 'DejaVu Sans', sans-serif; text-anchor: middle; fill: #4a4757" x="260.106154" y="299.2785" transform="rotate(-0 260.106154 299.2785)">1.5</text>
      </g>
     </g>
     <g id="xtick_5">
      <g id="line2d_9">
       <path d="M 321.728206 287.2105 
 L 321.728206 54.3625 
-" clip-path="url(#pe24dc9e7ce)" style="fill: none; stroke: #e8e7e2; stroke-width: 0.8; stroke-linecap: square"/>
+" clip-path="url(#pf1e5bcda91)" style="fill: none; stroke: #e9e7ee; stroke-width: 0.8; stroke-linecap: square"/>
      </g>
      <g id="line2d_10"/>
      <g id="text_5">
-      <text style="font-size: 9px; font-family: 'Helvetica Neue', 'Helvetica', 'Arial', 'DejaVu Sans', sans-serif; text-anchor: middle; fill: #52514e" x="321.728206" y="299.2785" transform="rotate(-0 321.728206 299.2785)">2.0</text>
+      <text style="font-size: 9px; font-family: 'Helvetica Neue', 'Helvetica', 'Arial', 'DejaVu Sans', sans-serif; text-anchor: middle; fill: #4a4757" x="321.728206" y="299.2785" transform="rotate(-0 321.728206 299.2785)">2.0</text>
      </g>
     </g>
     <g id="xtick_6">
      <g id="line2d_11">
       <path d="M 383.350257 287.2105 
 L 383.350257 54.3625 
-" clip-path="url(#pe24dc9e7ce)" style="fill: none; stroke: #e8e7e2; stroke-width: 0.8; stroke-linecap: square"/>
+" clip-path="url(#pf1e5bcda91)" style="fill: none; stroke: #e9e7ee; stroke-width: 0.8; stroke-linecap: square"/>
      </g>
      <g id="line2d_12"/>
      <g id="text_6">
-      <text style="font-size: 9px; font-family: 'Helvetica Neue', 'Helvetica', 'Arial', 'DejaVu Sans', sans-serif; text-anchor: middle; fill: #52514e" x="383.350257" y="299.2785" transform="rotate(-0 383.350257 299.2785)">2.5</text>
+      <text style="font-size: 9px; font-family: 'Helvetica Neue', 'Helvetica', 'Arial', 'DejaVu Sans', sans-serif; text-anchor: middle; fill: #4a4757" x="383.350257" y="299.2785" transform="rotate(-0 383.350257 299.2785)">2.5</text>
      </g>
     </g>
     <g id="xtick_7">
      <g id="line2d_13">
       <path d="M 444.972309 287.2105 
 L 444.972309 54.3625 
-" clip-path="url(#pe24dc9e7ce)" style="fill: none; stroke: #e8e7e2; stroke-width: 0.8; stroke-linecap: square"/>
+" clip-path="url(#pf1e5bcda91)" style="fill: none; stroke: #e9e7ee; stroke-width: 0.8; stroke-linecap: square"/>
      </g>
      <g id="line2d_14"/>
      <g id="text_7">
-      <text style="font-size: 9px; font-family: 'Helvetica Neue', 'Helvetica', 'Arial', 'DejaVu Sans', sans-serif; text-anchor: middle; fill: #52514e" x="444.972309" y="299.2785" transform="rotate(-0 444.972309 299.2785)">3.0</text>
+      <text style="font-size: 9px; font-family: 'Helvetica Neue', 'Helvetica', 'Arial', 'DejaVu Sans', sans-serif; text-anchor: middle; fill: #4a4757" x="444.972309" y="299.2785" transform="rotate(-0 444.972309 299.2785)">3.0</text>
      </g>
     </g>
     <g id="xtick_8">
      <g id="line2d_15">
       <path d="M 506.59436 287.2105 
 L 506.59436 54.3625 
-" clip-path="url(#pe24dc9e7ce)" style="fill: none; stroke: #e8e7e2; stroke-width: 0.8; stroke-linecap: square"/>
+" clip-path="url(#pf1e5bcda91)" style="fill: none; stroke: #e9e7ee; stroke-width: 0.8; stroke-linecap: square"/>
      </g>
      <g id="line2d_16"/>
      <g id="text_8">
-      <text style="font-size: 9px; font-family: 'Helvetica Neue', 'Helvetica', 'Arial', 'DejaVu Sans', sans-serif; text-anchor: middle; fill: #52514e" x="506.59436" y="299.2785" transform="rotate(-0 506.59436 299.2785)">3.5</text>
+      <text style="font-size: 9px; font-family: 'Helvetica Neue', 'Helvetica', 'Arial', 'DejaVu Sans', sans-serif; text-anchor: middle; fill: #4a4757" x="506.59436" y="299.2785" transform="rotate(-0 506.59436 299.2785)">3.5</text>
      </g>
     </g>
     <g id="xtick_9">
      <g id="line2d_17">
       <path d="M 568.216411 287.2105 
 L 568.216411 54.3625 
-" clip-path="url(#pe24dc9e7ce)" style="fill: none; stroke: #e8e7e2; stroke-width: 0.8; stroke-linecap: square"/>
+" clip-path="url(#pf1e5bcda91)" style="fill: none; stroke: #e9e7ee; stroke-width: 0.8; stroke-linecap: square"/>
      </g>
      <g id="line2d_18"/>
      <g id="text_9">
-      <text style="font-size: 9px; font-family: 'Helvetica Neue', 'Helvetica', 'Arial', 'DejaVu Sans', sans-serif; text-anchor: middle; fill: #52514e" x="568.216411" y="299.2785" transform="rotate(-0 568.216411 299.2785)">4.0</text>
+      <text style="font-size: 9px; font-family: 'Helvetica Neue', 'Helvetica', 'Arial', 'DejaVu Sans', sans-serif; text-anchor: middle; fill: #4a4757" x="568.216411" y="299.2785" transform="rotate(-0 568.216411 299.2785)">4.0</text>
      </g>
     </g>
     <g id="text_10">
-     <text style="font-size: 9.5px; font-family: 'Helvetica Neue', 'Helvetica', 'Arial', 'DejaVu Sans', sans-serif; text-anchor: middle; fill: #84837c" x="326.34" y="314.2395" transform="rotate(-0 326.34 314.2395)">weight memory at FP16/BF16 (GB)</text>
+     <text style="font-size: 9.5px; font-family: 'Helvetica Neue', 'Helvetica', 'Arial', 'DejaVu Sans', sans-serif; text-anchor: middle; fill: #7d798c" x="326.34" y="314.2395" transform="rotate(-0 326.34 314.2395)">weight memory at FP16/BF16 (GB)</text>
     </g>
    </g>
    <g id="matplotlib.axis_2">
     <g id="ytick_1">
      <g id="line2d_19"/>
      <g id="text_11">
-      <text style="font-size: 9px; font-family: 'Helvetica Neue', 'Helvetica', 'Arial', 'DejaVu Sans', sans-serif; text-anchor: end; fill: #0b0b0b" x="71.74" y="102.3055" transform="rotate(-0 71.74 102.3055)">action head</text>
+      <text style="font-size: 9px; font-family: 'Helvetica Neue', 'Helvetica', 'Arial', 'DejaVu Sans', sans-serif; text-anchor: end; fill: #14131a" x="71.74" y="102.3055" transform="rotate(-0 71.74 102.3055)">action head</text>
      </g>
     </g>
     <g id="ytick_2">
      <g id="line2d_20"/>
      <g id="text_12">
-      <text style="font-size: 9px; font-family: 'Helvetica Neue', 'Helvetica', 'Arial', 'DejaVu Sans', sans-serif; text-anchor: end; fill: #0b0b0b" x="71.74" y="175.0705" transform="rotate(-0 71.74 175.0705)">llm backbone</text>
+      <text style="font-size: 9px; font-family: 'Helvetica Neue', 'Helvetica', 'Arial', 'DejaVu Sans', sans-serif; text-anchor: end; fill: #14131a" x="71.74" y="175.0705" transform="rotate(-0 71.74 175.0705)">llm backbone</text>
      </g>
     </g>
     <g id="ytick_3">
      <g id="line2d_21"/>
      <g id="text_13">
-      <text style="font-size: 9px; font-family: 'Helvetica Neue', 'Helvetica', 'Arial', 'DejaVu Sans', sans-serif; text-anchor: end; fill: #0b0b0b" x="71.74" y="247.8355" transform="rotate(-0 71.74 247.8355)">vision encoder</text>
+      <text style="font-size: 9px; font-family: 'Helvetica Neue', 'Helvetica', 'Arial', 'DejaVu Sans', sans-serif; text-anchor: end; fill: #14131a" x="71.74" y="247.8355" transform="rotate(-0 71.74 247.8355)">vision encoder</text>
      </g>
     </g>
    </g>
@@ -167,7 +167,7 @@ L 447.24 79.83025
 L 447.24 116.21275 
 L 75.24 116.21275 
 z
-" clip-path="url(#pe24dc9e7ce)" style="fill: #eda100"/>
+" clip-path="url(#pf1e5bcda91)" style="fill: #5b4fd1"/>
    </g>
    <g id="patch_4">
     <path d="M 75.24 152.59525 
@@ -175,7 +175,7 @@ L 331.550761 152.59525
 L 331.550761 188.97775 
 L 75.24 188.97775 
 z
-" clip-path="url(#pe24dc9e7ce)" style="fill: #2a78d6"/>
+" clip-path="url(#pf1e5bcda91)" style="fill: #0d857c"/>
    </g>
    <g id="patch_5">
     <path d="M 75.24 225.36025 
@@ -183,37 +183,37 @@ L 168.65903 225.36025
 L 168.65903 261.74275 
 L 75.24 261.74275 
 z
-" clip-path="url(#pe24dc9e7ce)" style="fill: #1baf7a"/>
+" clip-path="url(#pf1e5bcda91)" style="fill: #9a6a05"/>
    </g>
    <g id="patch_6">
     <path d="M 75.24 287.2105 
 L 577.44 287.2105 
-" style="fill: none; stroke: #e8e7e2; stroke-width: 0.8; stroke-linejoin: miter; stroke-linecap: square"/>
+" style="fill: none; stroke: #e9e7ee; stroke-width: 0.8; stroke-linejoin: miter; stroke-linecap: square"/>
    </g>
    <g id="text_14">
-    <text style="font-size: 10px; font-family: 'Helvetica Neue', 'Helvetica', 'Arial', 'DejaVu Sans', sans-serif; text-anchor: start; fill: #0b0b0b" x="454.68" y="101.7165" transform="rotate(-0 454.68 101.7165)">3.02 GB   ·   1.620 B params</text>
+    <text style="font-size: 10px; font-family: 'Helvetica Neue', 'Helvetica', 'Arial', 'DejaVu Sans', sans-serif; text-anchor: start; fill: #14131a" x="454.68" y="101.7165" transform="rotate(-0 454.68 101.7165)">3.02 GB   ·   1.620 B params</text>
    </g>
    <g id="text_15">
-    <text style="font-size: 10px; font-family: 'Helvetica Neue', 'Helvetica', 'Arial', 'DejaVu Sans', sans-serif; text-anchor: start; fill: #0b0b0b" x="338.990761" y="174.4815" transform="rotate(-0 338.990761 174.4815)">2.08 GB   ·   1.117 B params</text>
+    <text style="font-size: 10px; font-family: 'Helvetica Neue', 'Helvetica', 'Arial', 'DejaVu Sans', sans-serif; text-anchor: start; fill: #14131a" x="338.990761" y="174.4815" transform="rotate(-0 338.990761 174.4815)">2.08 GB   ·   1.117 B params</text>
    </g>
    <g id="text_16">
-    <text style="font-size: 10px; font-family: 'Helvetica Neue', 'Helvetica', 'Arial', 'DejaVu Sans', sans-serif; text-anchor: start; fill: #0b0b0b" x="176.09903" y="247.2465" transform="rotate(-0 176.09903 247.2465)">0.76 GB   ·   0.407 B params</text>
+    <text style="font-size: 10px; font-family: 'Helvetica Neue', 'Helvetica', 'Arial', 'DejaVu Sans', sans-serif; text-anchor: start; fill: #14131a" x="176.09903" y="247.2465" transform="rotate(-0 176.09903 247.2465)">0.76 GB   ·   0.407 B params</text>
    </g>
    <g id="text_17">
-    <text style="font-size: 9.5px; font-family: 'Helvetica Neue', 'Helvetica', 'Arial', 'DejaVu Sans', sans-serif; text-anchor: start; fill: #84837c" x="75.24" y="44.18932" transform="rotate(-0 75.24 44.18932)">GR00T-N1.7-3B, per-module split · 5.86 GB total at FP16/BF16</text>
+    <text style="font-size: 9.5px; font-family: 'Helvetica Neue', 'Helvetica', 'Arial', 'DejaVu Sans', sans-serif; text-anchor: start; fill: #7d798c" x="75.24" y="44.18932" transform="rotate(-0 75.24 44.18932)">GR00T-N1.7-3B, per-module split · 5.86 GB total at FP16/BF16</text>
    </g>
    <g id="text_18">
-    <text style="font-weight: 700; font-size: 13.5px; font-family: 'Helvetica Neue', 'Helvetica', 'Arial', 'DejaVu Sans', sans-serif; text-anchor: start; fill: #0b0b0b" x="75.24" y="20.3625" transform="rotate(-0 75.24 20.3625)">Where a 3.14 B-parameter VLA's weights actually sit</text>
+    <text style="font-weight: 700; font-size: 13.5px; font-family: 'Helvetica Neue', 'Helvetica', 'Arial', 'DejaVu Sans', sans-serif; text-anchor: start; fill: #14131a" x="75.24" y="20.3625" transform="rotate(-0 75.24 20.3625)">Where a 3.14 B-parameter VLA's weights actually sit</text>
    </g>
   </g>
   <g id="text_19">
-   <text style="font-size: 8.5px; font-family: 'Helvetica Neue', 'Helvetica', 'Arial', 'DejaVu Sans', sans-serif; fill: #84837c" transform="translate(7.2 367.9975)">The action head is the largest module, not the vision encoder — a diffusion action head at 1.62 B parameters outweighs a 0.41 B ViT.</text>
-   <text style="font-size: 8.5px; font-family: 'Helvetica Neue', 'Helvetica', 'Arial', 'DejaVu Sans', sans-serif; fill: #84837c" transform="translate(7.2 378.138)">That is why fine-tuning targets the projector and action head and freezes both towers.</text>
-   <text style="font-size: 8.5px; font-family: 'Helvetica Neue', 'Helvetica', 'Arial', 'DejaVu Sans', sans-serif; fill: #84837c" transform="translate(7.2 388.2785)">Measured during the Siasun Robotics internship (Jun–Aug 2025) · NVIDIA RTX A6000 48 GB · Isaac GR00T-N1.7-3B · PyTorch inference</text>
+   <text style="font-size: 8.5px; font-family: 'Helvetica Neue', 'Helvetica', 'Arial', 'DejaVu Sans', sans-serif; fill: #7d798c" transform="translate(7.2 367.9975)">The action head is the largest module, not the vision encoder — a diffusion action head at 1.62 B parameters outweighs a 0.41 B ViT.</text>
+   <text style="font-size: 8.5px; font-family: 'Helvetica Neue', 'Helvetica', 'Arial', 'DejaVu Sans', sans-serif; fill: #7d798c" transform="translate(7.2 378.138)">That is why fine-tuning targets the projector and action head and freezes both towers.</text>
+   <text style="font-size: 8.5px; font-family: 'Helvetica Neue', 'Helvetica', 'Arial', 'DejaVu Sans', sans-serif; fill: #7d798c" transform="translate(7.2 388.2785)">Measured during the Siasun Robotics internship (Jun–Aug 2025) · NVIDIA RTX A6000 48 GB · Isaac GR00T-N1.7-3B · PyTorch inference</text>
   </g>
  </g>
  <defs>
-  <clipPath id="pe24dc9e7ce">
+  <clipPath id="pf1e5bcda91">
    <rect x="75.24" y="54.3625" width="502.2" height="232.848"/>
   </clipPath>
  </defs>

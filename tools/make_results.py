@@ -107,6 +107,21 @@ FREEZE_STRATEGIES = [
      3_144_016_000, 100.00, 0, "1", 47.3975, 47.3975),
 ]
 
+# How much error component-wise differencing of rotation vectors incurs, as a function
+# of per-step rotation size. Computed from parcelvla.train.rotation over 400 random
+# steps per scale; see tests/test_task_and_train.py. This is a property of the
+# parameterisation, not a measurement of the robot - but it is what decides whether
+# data/convert.py may subtract rotations or must compose them on SO(3).
+ROTATION_APPROXIMATION = [
+    (0.005, 0.29, 0.0091),
+    (0.010, 0.57, 0.0267),
+    (0.020, 1.15, 0.0950),
+    (0.050, 2.86, 0.6089),
+    (0.100, 5.73, 2.7344),
+    (0.150, 8.59, 6.8435),
+    (0.350, 20.05, 19.4194),
+]
+
 TRAINABLE = {
     "total_parameters": 3_144_016_000,
     "trainable_parameters": 1_620_515_968,
@@ -271,6 +286,12 @@ def main() -> None:
         ["strategy", "trains", "trainable_parameters", "trainable_percent",
          "max_verified_batch", "first_oom_batch", "batch1_peak_GB", "max_batch_peak_GB"],
         FREEZE_STRATEGIES,
+    )
+
+    write_csv(
+        "rotation_approximation.csv",
+        ["per_step_rad", "per_step_deg", "mean_error_deg"],
+        ROTATION_APPROXIMATION,
     )
 
     write_json("trainable_parameters.json", TRAINABLE)

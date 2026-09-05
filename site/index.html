@@ -3,30 +3,28 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>ParcelVLA — VLA policies on a dual-arm industrial cobot</title>
-<meta name="description" content="NVIDIA Isaac GR00T N1.7 vision-language-action policies trained, benchmarked and deployed on a dual-arm SIASUN cobot for parcel manipulation.">
+<title>ParcelVLA — vision-language-action policies on a SIASUN humanoid</title>
+<meta name="description" content="NVIDIA Isaac GR00T N1.7 vision-language-action policies trained, benchmarked and deployed on a SIASUN Songyi humanoid for parcel manipulation, with DAgger corrections and bounded residual RL.">
 <style>
 :root {
-  --bg: #100f0e;
-  --bg-raised: #191817;
-  --bg-plate: #fcfcfb;
-  --line: #2a2827;
-  --line-soft: #211f1e;
-  --ink: #f4f2ee;
-  --ink-soft: #b3afa8;
-  --ink-muted: #7d7973;
-  --amber: #eda100;
-  --amber-dim: #a87400;
-  --blue: #5fa0ec;
-  --aqua: #33c891;
-  --orange: #f0784a;
+  --bg: #0f0e14;
+  --bg-raised: #17161f;
+  --bg-plate: #fbfaf9;
+  --line: #2a2836;
+  --line-soft: #201f2a;
+  --ink: #f3f1f7;
+  --ink-soft: #b0acbe;
+  --ink-muted: #7a7689;
+  --violet: #8f85f0;
+  --teal: #2fc0ae;
+  --ochre: #e0a83c;
+  --rose: #e8637f;
   --mono: "SF Mono", ui-monospace, Menlo, Consolas, "Liberation Mono", monospace;
   --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, Helvetica, Arial, sans-serif;
-  --wrap: 1120px;
+  --wrap: 1140px;
 }
 
 * { box-sizing: border-box; }
-
 html { scroll-behavior: smooth; }
 
 body {
@@ -35,92 +33,85 @@ body {
   color: var(--ink);
   font-family: var(--sans);
   font-size: 16px;
-  line-height: 1.65;
+  line-height: 1.68;
   -webkit-font-smoothing: antialiased;
 }
 
-a { color: var(--amber); text-decoration: none; }
+a { color: var(--violet); text-decoration: none; }
 a:hover { text-decoration: underline; text-underline-offset: 3px; }
+
+img { display: block; max-width: 100%; }
 
 .wrap { max-width: var(--wrap); margin: 0 auto; padding: 0 28px; }
 
-/* ── header ─────────────────────────────────────────────── */
-header {
-  border-bottom: 1px solid var(--line);
-  background:
-    radial-gradient(120% 90% at 12% -20%, rgba(237,161,0,0.13), transparent 62%),
-    linear-gradient(180deg, #141312 0%, var(--bg) 100%);
+/* ── hero ───────────────────────────────────────────────── */
+header { position: relative; border-bottom: 1px solid var(--line); overflow: hidden; }
+
+.hero-media { position: relative; }
+.hero-media img { width: 100%; height: clamp(240px, 42vw, 460px); object-fit: cover; object-position: center 42%; opacity: 0.55; }
+.hero-media::after {
+  content: "";
+  position: absolute; inset: 0;
+  background: linear-gradient(180deg, rgba(15,14,20,0.55) 0%, rgba(15,14,20,0.75) 55%, var(--bg) 100%);
 }
 
-.masthead { padding: 84px 0 68px; }
+.masthead { position: relative; margin-top: -140px; padding-bottom: 68px; }
 
 .eyebrow {
   font-family: var(--mono);
   font-size: 11.5px;
-  letter-spacing: 0.16em;
+  letter-spacing: 0.17em;
   text-transform: uppercase;
-  color: var(--amber);
-  margin: 0 0 22px;
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  flex-wrap: wrap;
+  color: var(--violet);
+  margin: 0 0 20px;
+  display: flex; align-items: center; gap: 12px; flex-wrap: wrap;
 }
-.eyebrow::before {
-  content: "";
-  width: 26px;
-  height: 2px;
-  background: var(--amber);
-  flex: none;
-}
+.eyebrow::before { content: ""; width: 28px; height: 2px; background: var(--violet); flex: none; }
 
 h1 {
-  font-size: clamp(2.6rem, 7vw, 4.4rem);
-  line-height: 1.02;
-  letter-spacing: -0.028em;
-  margin: 0 0 20px;
+  font-size: clamp(2.7rem, 7.5vw, 4.6rem);
+  line-height: 1.0;
+  letter-spacing: -0.03em;
+  margin: 0 0 18px;
   font-weight: 700;
 }
 
 .lede {
-  font-size: clamp(1.06rem, 2.1vw, 1.32rem);
-  line-height: 1.55;
+  font-size: clamp(1.05rem, 2.1vw, 1.3rem);
+  line-height: 1.5;
   color: var(--ink-soft);
-  max-width: 58ch;
-  margin: 0 0 34px;
+  max-width: 60ch;
+  margin: 0 0 32px;
 }
 .lede strong { color: var(--ink); font-weight: 600; }
 
-.chips { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 34px; }
+.chips { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 32px; }
 .chip {
   font-family: var(--mono);
   font-size: 11.5px;
-  letter-spacing: 0.02em;
   padding: 6px 11px;
   border: 1px solid var(--line);
-  border-radius: 4px;
+  border-radius: 5px;
   color: var(--ink-soft);
-  background: rgba(255,255,255,0.018);
+  background: rgba(255,255,255,0.025);
 }
-.chip b { color: var(--amber); font-weight: 600; }
+.chip b { color: var(--violet); font-weight: 600; }
+.chip.t b { color: var(--teal); }
+.chip.o b { color: var(--ochre); }
 
 .actions { display: flex; flex-wrap: wrap; gap: 12px; }
 .btn {
   display: inline-block;
-  padding: 11px 20px;
-  border-radius: 5px;
+  padding: 11px 21px;
+  border-radius: 6px;
   font-size: 14.5px;
   font-weight: 600;
   border: 1px solid var(--line);
   color: var(--ink);
 }
 .btn:hover { text-decoration: none; border-color: var(--ink-muted); }
-.btn-primary {
-  background: var(--amber);
-  border-color: var(--amber);
-  color: #17150f;
-}
-.btn-primary:hover { background: #ffb511; border-color: #ffb511; }
+.btn-primary { background: var(--violet); border-color: var(--violet); color: #16142b; }
+.btn-primary:hover { background: #a79ef5; border-color: #a79ef5; }
 
 /* ── role band ──────────────────────────────────────────── */
 .role {
@@ -134,79 +125,75 @@ h1 {
 .role .when { font-family: var(--mono); font-size: 12.5px; color: var(--ink-muted); }
 
 /* ── sections ───────────────────────────────────────────── */
-section { padding: 76px 0; border-bottom: 1px solid var(--line-soft); }
+section { padding: 78px 0; border-bottom: 1px solid var(--line-soft); }
 
 .section-label {
   font-family: var(--mono);
   font-size: 11px;
-  letter-spacing: 0.16em;
+  letter-spacing: 0.17em;
   text-transform: uppercase;
   color: var(--ink-muted);
   margin: 0 0 14px;
 }
 
 h2 {
-  font-size: clamp(1.6rem, 3.4vw, 2.15rem);
-  letter-spacing: -0.02em;
-  line-height: 1.16;
+  font-size: clamp(1.65rem, 3.4vw, 2.2rem);
+  letter-spacing: -0.022em;
+  line-height: 1.14;
   margin: 0 0 16px;
   font-weight: 700;
 }
 
-.section-intro { color: var(--ink-soft); max-width: 66ch; margin: 0 0 40px; }
+.section-intro { color: var(--ink-soft); max-width: 68ch; margin: 0 0 40px; }
 
-/* ── the gap callout ────────────────────────────────────── */
 .callout {
-  border-left: 3px solid var(--amber);
+  border-left: 3px solid var(--violet);
   padding: 4px 0 4px 24px;
   margin: 0 0 40px;
-  max-width: 64ch;
+  max-width: 66ch;
 }
 .callout p { margin: 0 0 12px; color: var(--ink-soft); }
 .callout p:last-child { margin: 0; color: var(--ink); font-weight: 600; }
 
-/* ── plate (light figure on dark page) ──────────────────── */
-.plate {
-  background: var(--bg-plate);
-  border-radius: 10px;
-  padding: 14px;
-  overflow-x: auto;
-}
-.plate img { display: block; width: 100%; height: auto; min-width: 660px; }
-.plate.tight img { min-width: 0; }
-.caption {
-  font-size: 13px;
-  color: var(--ink-muted);
-  margin: 14px 0 0;
-  max-width: 72ch;
-}
+/* ── photo strip ────────────────────────────────────────── */
+.strip { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 16px; }
+.shot { border: 1px solid var(--line); border-radius: 10px; overflow: hidden; background: var(--bg-raised); }
+.shot img { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; }
+.shot .cap { padding: 14px 16px; font-size: 13px; color: var(--ink-muted); }
+.shot .cap b { display: block; font-family: var(--mono); font-size: 11px; letter-spacing: 0.1em; color: var(--violet); margin-bottom: 4px; }
+.shot .cap b.s { color: var(--ink-muted); }
 
-/* ── parts ──────────────────────────────────────────────── */
-.parts { display: grid; gap: 1px; background: var(--line-soft); border-radius: 8px; overflow: hidden; }
-.part {
+/* ── plate (light figure on dark page) ──────────────────── */
+.plate { background: var(--bg-plate); border-radius: 10px; padding: 14px; overflow-x: auto; }
+.plate img { width: 100%; height: auto; min-width: 680px; }
+.plate.tight img { min-width: 0; }
+.caption { font-size: 13px; color: var(--ink-muted); margin: 14px 0 0; max-width: 74ch; }
+
+/* ── stages ─────────────────────────────────────────────── */
+.stages { display: grid; gap: 1px; background: var(--line-soft); border-radius: 10px; overflow: hidden; }
+.stage {
   background: var(--bg);
-  padding: 30px 30px 30px 0;
+  padding: 32px 32px 32px 0;
   display: grid;
-  grid-template-columns: 92px 1fr;
+  grid-template-columns: 108px 1fr;
   gap: 0 24px;
   align-items: start;
 }
-.part-no {
+.stage-no {
   font-family: var(--mono);
-  font-size: 12px;
-  letter-spacing: 0.06em;
-  color: var(--amber);
-  padding-left: 30px;
-  padding-top: 5px;
+  font-size: 11.5px;
+  letter-spacing: 0.09em;
+  color: var(--violet);
+  padding-left: 32px;
+  padding-top: 6px;
 }
-.part h3 { margin: 0 0 10px; font-size: 1.16rem; letter-spacing: -0.012em; }
-.part p { margin: 0 0 14px; color: var(--ink-soft); font-size: 15px; }
-.part p:last-of-type { margin-bottom: 14px; }
-.part .links { font-family: var(--mono); font-size: 12.5px; color: var(--ink-muted); }
-.part .links a { color: var(--ink-soft); }
-.part .links a:hover { color: var(--amber); }
-.part .links span { margin: 0 8px; opacity: 0.5; }
-.part em { color: var(--ink); font-style: normal; font-weight: 600; }
+.stage h3 { margin: 0 0 12px; font-size: 1.18rem; letter-spacing: -0.014em; }
+.stage p { margin: 0 0 14px; color: var(--ink-soft); font-size: 15px; }
+.stage .links { font-family: var(--mono); font-size: 12.5px; color: var(--ink-muted); }
+.stage .links a { color: var(--ink-soft); }
+.stage .links a:hover { color: var(--violet); }
+.stage .links span { margin: 0 8px; opacity: 0.45; }
+.stage em { color: var(--ink); font-style: normal; font-weight: 600; }
 
 /* ── metrics ────────────────────────────────────────────── */
 .metrics {
@@ -215,23 +202,16 @@ h2 {
   gap: 1px;
   background: var(--line-soft);
   border: 1px solid var(--line-soft);
-  border-radius: 8px;
+  border-radius: 10px;
   overflow: hidden;
   margin-bottom: 44px;
 }
 .metric { background: var(--bg); padding: 24px 22px; }
-.metric .v {
-  font-family: var(--mono);
-  font-size: 1.62rem;
-  letter-spacing: -0.02em;
-  color: var(--amber);
-  display: block;
-  line-height: 1.2;
-}
+.metric .v { font-family: var(--mono); font-size: 1.6rem; letter-spacing: -0.02em; color: var(--violet); display: block; line-height: 1.2; }
 .metric .k { font-size: 13px; color: var(--ink-soft); margin-top: 8px; display: block; }
 .metric .n { font-size: 12px; color: var(--ink-muted); margin-top: 5px; display: block; }
-.metric.alt .v { color: var(--aqua); }
-.metric.cool .v { color: var(--blue); }
+.metric.t .v { color: var(--teal); }
+.metric.o .v { color: var(--ochre); }
 
 /* ── tables ─────────────────────────────────────────────── */
 .tables { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 34px; }
@@ -240,97 +220,90 @@ h2 {
 
 table { width: 100%; border-collapse: collapse; font-family: var(--mono); font-size: 13px; }
 th {
-  text-align: right;
-  font-weight: 600;
-  color: var(--ink-muted);
-  border-bottom: 1px solid var(--line);
-  padding: 8px 10px;
-  font-size: 11.5px;
-  letter-spacing: 0.05em;
-  text-transform: uppercase;
+  text-align: right; font-weight: 600; color: var(--ink-muted);
+  border-bottom: 1px solid var(--line); padding: 8px 10px;
+  font-size: 11.5px; letter-spacing: 0.05em; text-transform: uppercase;
 }
 th:first-child, td:first-child { text-align: left; }
 td { padding: 8px 10px; border-bottom: 1px solid var(--line-soft); color: var(--ink-soft); }
 tr.mark td { color: var(--ink); }
-tr.mark td:first-child { color: var(--amber); font-weight: 600; }
-tr.fail td { color: var(--orange); }
+tr.mark td:first-child { color: var(--violet); font-weight: 600; }
+tr.fail td { color: var(--rose); }
 
-/* ── figure grid ────────────────────────────────────────── */
 .figs { display: grid; grid-template-columns: repeat(auto-fit, minmax(360px, 1fr)); gap: 20px; margin-top: 44px; }
 
-/* ── provenance ─────────────────────────────────────────── */
 .note {
   border: 1px solid var(--line);
-  border-left: 3px solid var(--blue);
-  border-radius: 6px;
+  border-left: 3px solid var(--teal);
+  border-radius: 8px;
   padding: 22px 24px;
   margin-top: 44px;
   font-size: 14.5px;
   color: var(--ink-soft);
-  max-width: 78ch;
+  max-width: 80ch;
 }
 .note b { color: var(--ink); }
 
-/* ── code ───────────────────────────────────────────────── */
 pre {
   background: var(--bg-raised);
   border: 1px solid var(--line);
-  border-radius: 8px;
+  border-radius: 9px;
   padding: 20px 22px;
   overflow-x: auto;
   font-family: var(--mono);
   font-size: 13px;
-  line-height: 1.7;
+  line-height: 1.75;
   color: var(--ink-soft);
   margin: 0 0 20px;
 }
 pre .c { color: var(--ink-muted); }
-pre .p { color: var(--amber); }
+pre .p { color: var(--violet); }
 
-/* ── docs list ──────────────────────────────────────────── */
-.docs { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 1px; background: var(--line-soft); border: 1px solid var(--line-soft); border-radius: 8px; overflow: hidden; }
+.docs { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 1px; background: var(--line-soft); border: 1px solid var(--line-soft); border-radius: 10px; overflow: hidden; }
 .doc { background: var(--bg); padding: 22px 24px; display: block; color: inherit; }
 .doc:hover { background: var(--bg-raised); text-decoration: none; }
-.doc .t { font-family: var(--mono); font-size: 12.5px; letter-spacing: 0.05em; color: var(--amber); display: block; margin-bottom: 7px; }
+.doc .t { font-family: var(--mono); font-size: 12.5px; letter-spacing: 0.06em; color: var(--violet); display: block; margin-bottom: 7px; }
 .doc .d { font-size: 14px; color: var(--ink-soft); }
 
-/* ── footer ─────────────────────────────────────────────── */
-footer { padding: 54px 0 72px; color: var(--ink-muted); font-size: 14px; }
+footer { padding: 54px 0 76px; color: var(--ink-muted); font-size: 14px; }
 footer a { color: var(--ink-soft); }
 footer .name { color: var(--ink); font-weight: 600; }
 
-@media (max-width: 720px) {
-  .masthead { padding: 60px 0 48px; }
+@media (max-width: 760px) {
+  .masthead { margin-top: -90px; padding-bottom: 48px; }
   section { padding: 56px 0; }
-  .part { grid-template-columns: 1fr; padding: 26px 24px; gap: 12px; }
-  .part-no { padding-left: 0; }
+  .stage { grid-template-columns: 1fr; padding: 28px 24px; gap: 12px; }
+  .stage-no { padding-left: 0; }
 }
 </style>
 </head>
 <body>
 
 <header>
+  <div class="hero-media">
+    <img src="../assets/platform/render.jpg" alt="Wireframe render of the SIASUN Songyi humanoid upper body">
+  </div>
   <div class="wrap masthead">
     <p class="eyebrow">Vision · Language · Action &nbsp;/&nbsp; Real-robot deployment</p>
     <h1>ParcelVLA</h1>
     <p class="lede">
       NVIDIA Isaac GR00T N1.7 policies trained, benchmarked and deployed on a
-      <strong>dual-arm SIASUN industrial cobot</strong> for parcel manipulation —
-      16-step action chunks, relative-EEF control, and DAgger corrections collected at
-      the states the policy actually failed in.
+      <strong>SIASUN Songyi Agile humanoid</strong> for express-parcel picking — a 7-DoF
+      task action space, relative-EEF control at 10 Hz, DAgger corrections collected at
+      the states the policy actually failed in, and a bounded residual RL layer on top.
     </p>
     <div class="chips">
-      <span class="chip">robot <b>SIASUN Duco 2 × 7-DoF</b></span>
+      <span class="chip">robot <b>SIASUN Songyi Agile</b></span>
       <span class="chip">policy <b>GR00T N1.7-3B</b></span>
-      <span class="chip">control <b>10 Hz · H=16</b></span>
-      <span class="chip">stack <b>ROS 2 Humble · PyTorch</b></span>
-      <span class="chip">tests <b>169 passing</b></span>
+      <span class="chip t">control <b>10 Hz · H=16</b></span>
+      <span class="chip t">action <b>7-d · 6 EEF + 1 gripper</b></span>
+      <span class="chip o">tests <b>329 passing</b></span>
     </div>
     <div class="actions">
       <a class="btn btn-primary" href="https://github.com/mingketian/VLA-training-and-real-robot-deployment-for-parcel-manipulation">Repository</a>
-      <a class="btn" href="#pipeline">The pipeline</a>
+      <a class="btn" href="#task">The task</a>
+      <a class="btn" href="#stages">The work</a>
       <a class="btn" href="#results">Results</a>
-      <a class="btn" href="#docs">Documentation</a>
     </div>
   </div>
 </header>
@@ -342,109 +315,92 @@ footer .name { color: var(--ink); font-weight: 600; }
   </div>
 </div>
 
-<section id="pipeline">
+<section id="gap">
   <div class="wrap">
     <p class="section-label">The problem</p>
     <h2>A model's output convention is not a robot's input convention</h2>
-
     <div class="callout">
       <p>
         A vision-language-action model emits a normalised chunk of future actions in
-        whatever convention it was trained under. A SIASUN Duco cobot accepts absolute
-        TCP poses at a fixed rate, and will drive into the table if you send it the
-        wrong ones.
+        whatever convention it was trained under. A SIASUN Duco arm accepts absolute TCP
+        poses at a fixed rate, and will drive into the table if you send it the wrong
+        ones.
       </p>
       <p>Everything in this project lives in that gap.</p>
     </div>
+  </div>
+</section>
 
-    <div class="plate">
-      <img src="../results/figures/architecture.svg" alt="ParcelVLA pipeline: demonstrations, policy, evaluation, deployment and DAgger correction, with corrections feeding back into the dataset">
+<section id="task">
+  <div class="wrap">
+    <p class="section-label">The task</p>
+    <h2>Three phases of six belong to the policy</h2>
+    <p class="section-intro">
+      Bagged express parcels arrive on a table; the robot picks them up one at a time and
+      drops them into a crate. Approach and grasp depend on where the parcel is and how it
+      deforms — perception problems, and a VLA is the right tool. Carrying a held object
+      between two fixed poses has no perception in it to learn, so it stays scripted.
+    </p>
+
+    <div class="strip">
+      <figure class="shot" style="margin:0">
+        <img src="../assets/platform/home_pose.jpg" alt="The humanoid at its standard start pose, arms clear of the table">
+        <figcaption class="cap"><b class="s">HOME · scripted</b>Every cycle starts from the same pose — the one every demonstration started from.</figcaption>
+      </figure>
+      <figure class="shot" style="margin:0">
+        <img src="../assets/platform/workcell.jpg" alt="The right hand reaching toward a bagged parcel on the table, crate at the left">
+        <figcaption class="cap"><b>APPROACH → GRASP · policy</b>Where the parcel is, what it looks like, how it deforms.</figcaption>
+      </figure>
+      <figure class="shot" style="margin:0">
+        <img src="../assets/platform/grasp_lift.jpg" alt="The dexterous hand holding the parcel above the blue crate">
+        <figcaption class="cap"><b>LIFT · policy → hand-off</b>Clear of the table by 12 cm, then the scripted controller takes it.</figcaption>
+      </figure>
     </div>
+
     <p class="caption">
-      Five stages. Each number printed on the diagram is asserted against
-      <code>results/tables/</code> by <code>tools/make_architecture.py --check</code>,
-      so a figure cannot quietly outlive the measurement behind it.
+      The policy holds a real arm for at most <b>13 seconds per parcel</b>. Everything
+      outside that window is deterministic — which is what makes an unattended run
+      defensible at a 55% success rate.
     </p>
   </div>
 </section>
 
-<section id="work">
+<section id="pipeline">
   <div class="wrap">
-    <p class="section-label">What was built</p>
-    <h2>Five parts</h2>
-    <p class="section-intro">
-      The policy is GR00T N1.7-3B, used as published. Everything below is the code
-      around it — the parts specific to this robot, this task, and the distance between
-      them.
+    <p class="section-label">The pipeline</p>
+    <h2>Six stages, one feedback loop</h2>
+    <div class="plate">
+      <img src="../results/figures/architecture.svg" alt="ParcelVLA pipeline: demonstrations, task and policy, evaluation, deployment, arbitration, and correction with reinforcement learning">
+    </div>
+    <p class="caption">
+      Every number printed on the diagram is asserted against <code>results/tables/</code>
+      by <code>tools/make_architecture.py --check</code>, so a figure cannot quietly
+      outlive the measurement behind it.
     </p>
+  </div>
+</section>
 
-    <div class="parts">
-      <article class="part">
-        <div class="part-no">01</div>
-        <div>
-          <h3>From demonstration to trainable data</h3>
-          <p>
-            Teleoperated takes at 30 Hz across four RealSense cameras and both arms
-            become a GR00T-compatible dataset. Three conversions do the work, and each
-            has a failure mode that stays silent until it is physical: absolute poses
-            become relative EEF deltas, hand encoder indices become radians through
-            three non-uniform calibration tables — <em>one of which runs backwards</em> —
-            and per-key statistics decide which channels are normalised at all.
-          </p>
-          <p>
-            Seven validation checks run first. The one worth arguing about is
-            <code>no_grasp</code>: an episode where the operator reached, missed and
-            gave up is a demonstration of <em>failure</em>, and behaviour cloning does
-            not distinguish demonstrations from counter-demonstrations.
-          </p>
-          <p class="links">
-            <a href="https://github.com/mingketian/VLA-training-and-real-robot-deployment-for-parcel-manipulation/blob/main/docs/DATA.md">docs/DATA.md</a>
-            <span>·</span>
-            <a href="https://github.com/mingketian/VLA-training-and-real-robot-deployment-for-parcel-manipulation/tree/main/src/parcelvla/data">src/parcelvla/data/</a>
-          </p>
-        </div>
-      </article>
+<section id="stages">
+  <div class="wrap">
+    <p class="section-label">The work</p>
+    <h2>In the order it happened</h2>
 
-      <article class="part">
-        <div class="part-no">02</div>
+    <div class="stages">
+      <article class="stage">
+        <div class="stage-no">STAGE I</div>
         <div>
-          <h3>What could actually be trained</h3>
+          <h3>Characterise the model before trusting it</h3>
           <p>
-            GR00T N1.7-3B is 3.144 B parameters, and the surprise is where they are: the
-            diffusion <em>action head is larger than the language backbone</em> —
-            1.62 B against 1.12 B. That fact drives everything downstream.
+            Five questions answered with numbers: does it fit, is it fast enough, what
+            does the temporal window cost, does it stay up, how many fit on one GPU.
+            The surprise is where the parameters are — the diffusion
+            <em>action head (1.62 B) is larger than the language backbone (1.12 B)</em>,
+            and that one fact drives every training decision downstream.
           </p>
           <p>
-            All four freeze strategies were pushed to their limit on one A6000 48 GB.
-            Full fine-tuning OOMs at batch size 1 — not from activations but from Adam
-            optimizer state on 2.7 B trainable parameters. Head-only fine-tuning trains
-            51.5% of the network, fits at batch 64, and moves only 0.2 GB of peak memory
-            between batch 1 and 64. LoRA was evaluated and rejected with reasons.
-          </p>
-          <p class="links">
-            <a href="https://github.com/mingketian/VLA-training-and-real-robot-deployment-for-parcel-manipulation/blob/main/docs/MODEL_AND_TRAINING.md">docs/MODEL_AND_TRAINING.md</a>
-            <span>·</span>
-            <a href="https://github.com/mingketian/VLA-training-and-real-robot-deployment-for-parcel-manipulation/blob/main/configs/finetune_n17_3b.yaml">configs/finetune_n17_3b.yaml</a>
-          </p>
-        </div>
-      </article>
-
-      <article class="part">
-        <div class="part-no">03</div>
-        <div>
-          <h3>Measuring the model before it moves anything</h3>
-          <p>
-            Five questions with numbers: does it fit, is it fast enough, what does the
-            temporal window cost, does it stay up, and how many fit on one GPU. Memory
-            by module and precision; latency with warm-up measured separately from
-            steady state; a horizon sweep that found the checkpoint's ceiling by running
-            past it; a 30-minute soak watching the memory slope; concurrency to three
-            processes.
-          </p>
-          <p>
-            A sweep point that failed is a data point carrying its error message, and a
-            level nobody ran is recorded as <code>not_tested</code> rather than left
-            blank — <em>a blank row in a capacity table gets read as a limit</em>.
+            A sweep point that failed is a data point carrying its error message; a level
+            nobody ran is recorded as <code>not_tested</code> rather than left blank —
+            <em>a blank row in a capacity table gets read as a limit</em>.
           </p>
           <p class="links">
             <a href="https://github.com/mingketian/VLA-training-and-real-robot-deployment-for-parcel-manipulation/blob/main/docs/BENCHMARKS.md">docs/BENCHMARKS.md</a>
@@ -454,53 +410,105 @@ footer .name { color: var(--ink); font-weight: 600; }
         </div>
       </article>
 
-      <article class="part">
-        <div class="part-no">04</div>
+      <article class="stage">
+        <div class="stage-no">STAGE II</div>
         <div>
-          <h3>The bridge to the robot</h3>
+          <h3>Fine-tune it for one task</h3>
           <p>
-            Normalised chunk step → denormalise → relative EEF delta →
-            <em>cumulative</em> composition onto the current pose → five guards →
-            <code>servoj_pose</code>. In parallel, hand radians through per-finger
-            calibration tables to a 0–1000 index and out over ROS 2.
+            The task collapses the robot's 24-dimensional capability into a
+            <em>7-dimensional action space</em> — six for the right arm's end effector,
+            one for the middle finger, 0–82°. Every extra dimension is one the model has
+            to learn to hold still.
           </p>
           <p>
-            Guards <em>scale rather than truncate</em>: truncating a 3-vector
-            component-wise changes its direction, turning "too far, the right way" into
-            "the right distance, the wrong way". A rejected step ends the chunk, because
-            the remaining steps were planned for a state the robot is no longer in.
+            All four freeze strategies were pushed to their limit on one A6000 48 GB.
+            Full fine-tuning OOMs at batch size 1 — not from activations but from Adam
+            optimizer state, because <em>a trainable parameter costs 16 bytes and a
+            frozen one costs 2</em>. Head-only training fits at batch 64 and moves peak
+            memory by 0.2 GB between batch 1 and 64. LoRA was evaluated and rejected with
+            reasons.
           </p>
           <p class="links">
-            <a href="https://github.com/mingketian/VLA-training-and-real-robot-deployment-for-parcel-manipulation/blob/main/docs/DEPLOYMENT.md">docs/DEPLOYMENT.md</a>
+            <a href="https://github.com/mingketian/VLA-training-and-real-robot-deployment-for-parcel-manipulation/blob/main/docs/MODEL_AND_TRAINING.md">docs/MODEL_AND_TRAINING.md</a>
             <span>·</span>
-            <a href="https://github.com/mingketian/VLA-training-and-real-robot-deployment-for-parcel-manipulation/tree/main/src/parcelvla/control">src/parcelvla/control/</a>
-            <span>·</span>
-            <a href="https://github.com/mingketian/VLA-training-and-real-robot-deployment-for-parcel-manipulation/tree/main/src/parcelvla/deploy">src/parcelvla/deploy/</a>
+            <a href="https://github.com/mingketian/VLA-training-and-real-robot-deployment-for-parcel-manipulation/blob/main/configs/finetune_n17_3b.yaml">configs/finetune_n17_3b.yaml</a>
           </p>
         </div>
       </article>
 
-      <article class="part">
-        <div class="part-no">05</div>
+      <article class="stage">
+        <div class="stage-no">STAGE III</div>
         <div>
-          <h3>Correcting it where it actually fails</h3>
+          <h3>Turn demonstrations into something trainable</h3>
           <p>
-            Behaviour cloning fails at the states behaviour cloning produces. Four
-            detectors watch for it — including one that reads finger encoders to notice
-            a grasp that closed on nothing, <em>the cheapest useful signal in the
-            system</em>. A SpaceMouse takeover records the operator's correction from
-            the state the policy reached, and a window of 10 frames before the takeover
-            plus 5 after the release becomes a weighted training segment.
+            Seven validators run before anything is converted. The one worth arguing about
+            is <code>no_grasp</code>: an episode where the operator reached, missed and
+            gave up is a demonstration of <em>failure</em>, and behaviour cloning does not
+            distinguish demonstrations from counter-demonstrations.
           </p>
           <p>
-            The 10 frames before matter most: by the time a person notices and reacts,
-            the policy has been in trouble for about a second, and those are the states
-            where the right action was still available.
+            The open question in the brief — is <code>(rx, ry, rz)</code> a rotation
+            vector or Euler angles? — is answered from the data rather than guessed. Both
+            are three floats in radians and they agree near the identity, which is the
+            worst possible failure mode: a converter written for the wrong one passes
+            every test built from short motions.
+          </p>
+          <p class="links">
+            <a href="https://github.com/mingketian/VLA-training-and-real-robot-deployment-for-parcel-manipulation/blob/main/docs/DATA.md">docs/DATA.md</a>
+            <span>·</span>
+            <a href="https://github.com/mingketian/VLA-training-and-real-robot-deployment-for-parcel-manipulation/blob/main/docs/EVALUATION.md">docs/EVALUATION.md</a>
+          </p>
+        </div>
+      </article>
+
+      <article class="stage">
+        <div class="stage-no">STAGE IV</div>
+        <div>
+          <h3>Put it on the robot</h3>
+          <p>
+            Normalised chunk step → denormalise → relative EEF delta →
+            <em>cumulative</em> composition onto the current pose → five guards →
+            <code>servoj_pose</code>. In parallel, hand radians through three calibration
+            tables to a 0–1000 index and out over ROS 2.
+          </p>
+          <p>
+            Guards <em>scale rather than truncate</em>: truncating a 3-vector
+            component-wise changes its direction. A phase machine arbitrates between
+            policy and scripted control, and reads the finger encoders <em>before</em> the
+            lift — an empty grasp caught there costs nothing, and discovered at the crate
+            costs the whole cycle.
+          </p>
+          <p class="links">
+            <a href="https://github.com/mingketian/VLA-training-and-real-robot-deployment-for-parcel-manipulation/blob/main/docs/DEPLOYMENT.md">docs/DEPLOYMENT.md</a>
+            <span>·</span>
+            <a href="https://github.com/mingketian/VLA-training-and-real-robot-deployment-for-parcel-manipulation/blob/main/docs/TASK.md">docs/TASK.md</a>
+          </p>
+        </div>
+      </article>
+
+      <article class="stage">
+        <div class="stage-no">STAGE V</div>
+        <div>
+          <h3>Correct it, then optimise it</h3>
+          <p>
+            Behaviour cloning fails at the states behaviour cloning produces. Four
+            detectors watch for it, including one that reads finger encoders to notice a
+            grasp that closed on nothing — <em>the cheapest useful signal in the
+            system</em>. A SpaceMouse takeover records the correction from the state the
+            policy actually reached, and 10 frames before the takeover plus 5 after the
+            release become a weighted training segment.
+          </p>
+          <p>
+            On top of that, a bounded residual RL layer: the VLA stays frozen and 49
+            parameters learn a correction confined to ±8 mm and ±3°. An untrained residual
+            returns the base policy exactly, the guards are untouched, and a round that
+            does not beat the incumbent is discarded. The reward's own sanity check caught
+            a stalling incentive in its first draft.
           </p>
           <p class="links">
             <a href="https://github.com/mingketian/VLA-training-and-real-robot-deployment-for-parcel-manipulation/blob/main/docs/DAGGER.md">docs/DAGGER.md</a>
             <span>·</span>
-            <a href="https://github.com/mingketian/VLA-training-and-real-robot-deployment-for-parcel-manipulation/tree/main/src/parcelvla/dagger">src/parcelvla/dagger/</a>
+            <a href="https://github.com/mingketian/VLA-training-and-real-robot-deployment-for-parcel-manipulation/blob/main/docs/RL.md">docs/RL.md</a>
           </p>
         </div>
       </article>
@@ -511,7 +519,7 @@ footer .name { color: var(--ink); font-weight: 600; }
 <section id="results">
   <div class="wrap">
     <p class="section-label">Results</p>
-    <h2>Measured, and reported</h2>
+    <h2>Measured, reported, and designed</h2>
 
     <div class="metrics">
       <div class="metric">
@@ -524,22 +532,22 @@ footer .name { color: var(--ink); font-weight: 600; }
         <span class="k">Rollouts needing intervention</span>
         <span class="n">halved</span>
       </div>
-      <div class="metric cool">
+      <div class="metric t">
         <span class="v">0.2223 s</span>
         <span class="k">Mean inference latency</span>
         <span class="n">P90 0.2828 s</span>
       </div>
-      <div class="metric cool">
-        <span class="v">16 steps</span>
-        <span class="k">Action chunk at 10 Hz</span>
-        <span class="n">1.6 s of committed motion</span>
+      <div class="metric t">
+        <span class="v">13 s</span>
+        <span class="k">Policy in control, per parcel</span>
+        <span class="n">the rest is deterministic</span>
       </div>
-      <div class="metric alt">
+      <div class="metric o">
         <span class="v">57 / 57</span>
         <span class="k">30-minute soak runs</span>
         <span class="n">+227.5 MiB/hr, −15.0% latency</span>
       </div>
-      <div class="metric alt">
+      <div class="metric o">
         <span class="v">51.5%</span>
         <span class="k">Trainable parameters</span>
         <span class="n">1.62 B of 3.14 B, batch 64</span>
@@ -564,15 +572,15 @@ footer .name { color: var(--ink); font-weight: 600; }
       </div>
 
       <div>
-        <h3>Temporal window — measured and rejected</h3>
-        <p class="sub">A parcel on a table is not a partially-observable scene. History costs 2.67× and buys nothing measurable here.</p>
+        <h3>What fits on one 48 GB card</h3>
+        <p class="sub">A trainable parameter costs 16 bytes; a frozen one costs 2. What you unfreeze dominates every other training decision.</p>
         <table>
-          <thead><tr><th>Frames</th><th>Latency</th><th>vs 1</th><th>Peak GPU</th></tr></thead>
+          <thead><tr><th>Strategy</th><th>Trainable</th><th>Max batch</th><th>Peak</th></tr></thead>
           <tbody>
-            <tr class="mark"><td>1</td><td>0.1555 s</td><td>1.00×</td><td>6.43 GB</td></tr>
-            <tr><td>4</td><td>0.2122 s</td><td>1.36×</td><td>6.94 GB</td></tr>
-            <tr><td>8</td><td>0.2828 s</td><td>1.82×</td><td>7.42 GB</td></tr>
-            <tr><td>16</td><td>0.4147 s</td><td>2.67×</td><td>8.08 GB</td></tr>
+            <tr class="mark"><td>Action head</td><td>51.5%</td><td>64</td><td>36.8 GB</td></tr>
+            <tr><td>+ ViT</td><td>64.5%</td><td>16</td><td>43.6 GB</td></tr>
+            <tr class="fail"><td>+ LLM</td><td>87.1%</td><td>OOM @ 1</td><td>47.4 GB</td></tr>
+            <tr class="fail"><td>Full</td><td>100%</td><td>OOM @ 1</td><td>47.4 GB</td></tr>
           </tbody>
         </table>
       </div>
@@ -588,12 +596,13 @@ footer .name { color: var(--ink); font-weight: 600; }
     </div>
 
     <div class="note">
-      <b>Measured versus reported.</b> Everything with a table behind it was measured on
-      a single NVIDIA RTX A6000 48 GB during the internship and is committed under
-      <code>results/tables/</code>. The grasp-and-lift success rates were measured on
-      SIASUN's proprietary hardware with their parcels and are <b>not</b> reproducible
-      from this repository. The two are kept apart deliberately, including on the
-      figures.
+      <b>Three different kinds of number, kept apart.</b>
+      Everything with a table behind it was <b>measured</b> on a single NVIDIA RTX A6000
+      48 GB during the internship and is committed under <code>results/tables/</code>.
+      The grasp-and-lift success rates were <b>reported</b> from SIASUN's proprietary
+      hardware with their parcels and are not reproducible here. The residual RL layer is
+      <b>designed and tested</b> but no closed-loop RL success rates are claimed, because
+      none were measured.
     </div>
   </div>
 </section>
@@ -606,25 +615,26 @@ footer .name { color: var(--ink); font-weight: 600; }
       Every module imports and runs without a robot, a GPU or a network. Hardware sits
       behind protocols with in-memory implementations, so the logic that decides
       <em>what to send</em> is tested separately from the code that sends it — which is
-      why 169 tests run in about a second on a laptop.
+      why 329 tests run in about a second on a laptop.
     </p>
 
 <pre><span class="c"># install</span>
 pip install -e <span class="p">".[dev,viz]"</span>
-pytest                                       <span class="c"># 169 tests, ~1 s</span>
+pytest                                       <span class="c"># 329 tests, ~1 s</span>
 
 <span class="c"># explore</span>
-parcelvla embodiment                         <span class="c"># DoF, limits, cameras, tag</span>
-parcelvla modality --frames 4 --horizon 16   <span class="c"># the GR00T modality config</span>
-parcelvla config configs/deploy_bringup.yaml <span class="c"># read it before running it</span>
+parcelvla embodiment                         <span class="c"># arms, hands, waist, base, cameras</span>
+parcelvla task                               <span class="c"># the six phases and who drives each</span>
+parcelvla plan --strategy full --batch 1     <span class="c"># a plan that will not run, and why</span>
+parcelvla reward                             <span class="c"># the RL reward, sanity-checked</span>
+parcelvla cycle --cycles 5                   <span class="c"># full pick cycles, arbitrated</span>
 parcelvla rollout --config configs/deploy_grasp_lift.yaml --simulate --steps 64
-parcelvla results --table horizon_sweep
 
 <span class="c"># with a robot and an inference server</span>
-parcelvla convert  recordings/ --out data/parcel_v1
-parcelvla evaluate data/holdout --horizon 16
-parcelvla rollout  --config configs/deploy_bringup.yaml
-parcelvla dagger   rollouts/r1 --out data/corrections_r1</pre>
+parcelvla convert    recordings/ --out data/parcel_v1
+parcelvla convention recordings/ep_0001.npz  <span class="c"># rotvec or Euler? ask the data</span>
+parcelvla evaluate   data/holdout --horizon 16
+parcelvla dagger     rollouts/r1 --out data/corrections_r1</pre>
   </div>
 </section>
 
@@ -634,32 +644,31 @@ parcelvla dagger   rollouts/r1 --out data/corrections_r1</pre>
     <h2>One document per stage</h2>
     <div class="docs">
       <a class="doc" href="https://github.com/mingketian/VLA-training-and-real-robot-deployment-for-parcel-manipulation/blob/main/docs/ARCHITECTURE.md">
-        <span class="t">ARCHITECTURE</span>
-        <span class="d">Module map, the three conversions, the closed loop, guards</span>
+        <span class="t">ARCHITECTURE</span><span class="d">Module map, the three conversions, the closed loop, guards</span>
+      </a>
+      <a class="doc" href="https://github.com/mingketian/VLA-training-and-real-robot-deployment-for-parcel-manipulation/blob/main/docs/TASK.md">
+        <span class="t">TASK</span><span class="d">The robot, the task, the six phases, the hand-off</span>
       </a>
       <a class="doc" href="https://github.com/mingketian/VLA-training-and-real-robot-deployment-for-parcel-manipulation/blob/main/docs/DATA.md">
-        <span class="t">DATA</span>
-        <span class="d">Capture, validation, conversion, dataset layout</span>
+        <span class="t">DATA</span><span class="d">Capture, validation, conversion, dataset layout</span>
       </a>
       <a class="doc" href="https://github.com/mingketian/VLA-training-and-real-robot-deployment-for-parcel-manipulation/blob/main/docs/MODEL_AND_TRAINING.md">
-        <span class="t">MODEL_AND_TRAINING</span>
-        <span class="d">GR00T N1.7-3B, freeze strategies, batch limits, LoRA</span>
+        <span class="t">MODEL_AND_TRAINING</span><span class="d">GR00T N1.7-3B, freeze strategies, batch limits, LoRA</span>
       </a>
       <a class="doc" href="https://github.com/mingketian/VLA-training-and-real-robot-deployment-for-parcel-manipulation/blob/main/docs/EVALUATION.md">
-        <span class="t">EVALUATION</span>
-        <span class="d">Open-loop method, the horizon sweep, why H=16</span>
+        <span class="t">EVALUATION</span><span class="d">Open-loop method, the horizon sweep, why H=16</span>
       </a>
       <a class="doc" href="https://github.com/mingketian/VLA-training-and-real-robot-deployment-for-parcel-manipulation/blob/main/docs/BENCHMARKS.md">
-        <span class="t">BENCHMARKS</span>
-        <span class="d">Memory, latency, temporal window, soak, concurrency</span>
+        <span class="t">BENCHMARKS</span><span class="d">Memory, latency, temporal window, soak, concurrency</span>
       </a>
       <a class="doc" href="https://github.com/mingketian/VLA-training-and-real-robot-deployment-for-parcel-manipulation/blob/main/docs/DEPLOYMENT.md">
-        <span class="t">DEPLOYMENT</span>
-        <span class="d">The SIASUN stack, the bridge, guards, bring-up procedure</span>
+        <span class="t">DEPLOYMENT</span><span class="d">The SIASUN stack, the bridge, guards, bring-up procedure</span>
       </a>
       <a class="doc" href="https://github.com/mingketian/VLA-training-and-real-robot-deployment-for-parcel-manipulation/blob/main/docs/DAGGER.md">
-        <span class="t">DAGGER</span>
-        <span class="d">Covariate shift, detection, takeover, aggregation, results</span>
+        <span class="t">DAGGER</span><span class="d">Covariate shift, detection, takeover, aggregation, results</span>
+      </a>
+      <a class="doc" href="https://github.com/mingketian/VLA-training-and-real-robot-deployment-for-parcel-manipulation/blob/main/docs/RL.md">
+        <span class="t">RL</span><span class="d">Reward design, bounded residual policy, gated rounds</span>
       </a>
     </div>
   </div>

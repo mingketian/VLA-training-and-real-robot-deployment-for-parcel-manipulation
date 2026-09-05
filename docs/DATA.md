@@ -91,11 +91,29 @@ action[t] = pose[t + 1] - pose[t]
 is correct; padding it with a zero action teaches the policy to stop, which is the one
 behaviour it will then reproduce reliably.
 
-The rotation channels are differenced in the same axis-angle representation the
-controller reports, which is valid for the small per-step rotations this task produces
-and is what the deployed converter inverts. Larger rotations would need proper
-composition on SO(3); the guards cap per-step rotation at 0.35 rad precisely so that
-assumption stays inside its range of validity.
+The rotation channels are `(rx, ry, rz)` rotation vectors, and they are differenced
+**component-wise** — which is an approximation, because subtracting two rotation vectors
+is not the rotation that takes one to the other. It is a good approximation only while
+the per-step rotation is small, and how small turned out to be worth measuring
+(`results/tables/rotation_approximation.csv`):
+
+| Per-step rotation | Mean error of subtracting |
+|---:|---:|
+| 0.3° | 0.009° |
+| 1.1° | 0.095° |
+| 2.9° | 0.609° |
+| 5.7° | 2.73° |
+| 20.1° | **19.4°** |
+
+At the rotation this task actually produces — well under 3° per step at 10 Hz — the
+error is a fraction of a degree and subtracting is fine. **At the guards' 0.35 rad
+per-step cap it is 19°, which is not an approximation at all.**
+
+That corrects an assumption worth stating plainly: the rotation cap keeps the *arm*
+safe, it does not keep this approximation valid. A recording rig that produces larger
+per-step rotations must compose on SO(3) (`parcelvla.train.rotation.relative`) rather
+than subtract, and `parcelvla convention` reports the error for a given recording so the
+question is answered rather than assumed.
 
 ### Hand index → radians
 

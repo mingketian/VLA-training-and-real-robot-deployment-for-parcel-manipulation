@@ -23,12 +23,15 @@ ROOT = Path(__file__).resolve().parent.parent
 TABLES = ROOT / "results" / "tables"
 FIGURES = ROOT / "results" / "figures"
 
-# Amber-forward categorical palette, validated on a light surface.
-AMBER, BLUE, AQUA, ORANGE = "#eda100", "#2a78d6", "#1baf7a", "#eb6834"
-NEUTRAL = "#c9c8c2"
-SURFACE = "#fcfcfb"
-INK, INK_SOFT, INK_MUTED = "#0b0b0b", "#52514e", "#84837c"
-GRID = "#e8e7e2"
+# Palette. Validated for WCAG contrast on the light surface and for CIELAB separation
+# under normal vision plus protanopia, deuteranopia and tritanopia, on exactly the pairs
+# that appear together in a figure. Violet is the highlight, rose marks a failure or a
+# ceiling, neutral is the de-emphasised fill and is never used for text.
+VIOLET, TEAL, OCHRE, ROSE = "#5b4fd1", "#0d857c", "#9a6a05", "#a12f52"
+NEUTRAL = "#c9c6d2"
+SURFACE = "#fbfaf9"
+INK, INK_SOFT, INK_MUTED = "#14131a", "#4a4757", "#7d798c"
+GRID = "#e9e7ee"
 CORNER_PX = 4.0
 
 PROVENANCE = (
@@ -120,7 +123,7 @@ def figure_horizon() -> None:
     recessive(ax)
     for index, value in zip(positions, mse, strict=True):
         # H=8 is the benchmark baseline every other test was run against.
-        colour = AMBER if horizons[index] == 8 else NEUTRAL
+        colour = VIOLET if horizons[index] == 8 else NEUTRAL
         rounded_bar(ax, index, value, 0.5, colour)
         ax.text(index, value + max(mse) * 0.03, f"{value:.4f}", ha="center", va="bottom",
                 fontsize=9, color=INK)
@@ -136,7 +139,7 @@ def figure_horizon() -> None:
     ax.set_ylim(0, max(steps) * 1.28)
     recessive(ax)
     for index, value in zip(positions, steps, strict=True):
-        colour = AMBER if horizons[index] == 8 else NEUTRAL
+        colour = VIOLET if horizons[index] == 8 else NEUTRAL
         rounded_bar(ax, index, value, 0.5, colour)
         ax.text(index, value + max(steps) * 0.03, f"{value:.1f}", ha="center", va="bottom",
                 fontsize=9, color=INK)
@@ -176,11 +179,11 @@ def figure_frames() -> None:
 
     width = 0.34
     for index, (lat, mem) in enumerate(zip(latency, memory, strict=True)):
-        rounded_bar(ax, index - width / 2 - 0.02, lat, width, AMBER)
+        rounded_bar(ax, index - width / 2 - 0.02, lat, width, VIOLET)
         ax.text(index - width / 2 - 0.02, lat + 0.012, f"{lat:.4f}s", ha="center",
                 va="bottom", fontsize=9, color=INK)
         scaled = mem / max(memory) * max(latency)
-        rounded_bar(ax, index + width / 2 + 0.02, scaled, width, BLUE)
+        rounded_bar(ax, index + width / 2 + 0.02, scaled, width, TEAL)
         ax.text(index + width / 2 + 0.02, scaled + 0.012, f"{mem:.2f} GB", ha="center",
                 va="bottom", fontsize=9, color=INK)
 
@@ -188,8 +191,8 @@ def figure_frames() -> None:
     ax.set_xticklabels([f"{f} frame{'s' if f > 1 else ''}" for f in frames],
                        fontsize=10.5, color=INK)
     ax.set_yticks([])
-    ax.add_patch(Rectangle((0, 0), 0, 0, color=AMBER, label="mean inference latency"))
-    ax.add_patch(Rectangle((0, 0), 0, 0, color=BLUE, label="peak GPU memory (scaled)"))
+    ax.add_patch(Rectangle((0, 0), 0, 0, color=VIOLET, label="mean inference latency"))
+    ax.add_patch(Rectangle((0, 0), 0, 0, color=TEAL, label="peak GPU memory (scaled)"))
     headline(ax, "Temporal window: what more frames actually cost",
              "video.delta_indices from [0] to [-15..0] · action_horizon = 8")
     ax.legend(frameon=False, fontsize=9, loc="upper center", bbox_to_anchor=(0.5, -0.09),
@@ -215,7 +218,7 @@ def figure_dagger() -> None:
 
     width = 0.30
     for index in range(2):
-        rounded_bar(ax, index - width / 2 - 0.02, success[index], width, AMBER)
+        rounded_bar(ax, index - width / 2 - 0.02, success[index], width, VIOLET)
         ax.text(index - width / 2 - 0.02, success[index] + 0.02, f"{success[index]:.0%}",
                 ha="center", va="bottom", fontsize=11, color=INK, fontweight="bold")
         rounded_bar(ax, index + width / 2 + 0.02, intervention[index], width, NEUTRAL)
@@ -224,15 +227,15 @@ def figure_dagger() -> None:
                 color=INK_SOFT)
 
     ax.annotate("", xy=(0.85, success[1]), xytext=(0.15, success[0]),
-                arrowprops={"arrowstyle": "->", "color": AMBER, "lw": 2})
+                arrowprops={"arrowstyle": "->", "color": VIOLET, "lw": 2})
     ax.text(0.5, (success[0] + success[1]) / 2 + 0.06, "+25 pts", ha="center",
-            fontsize=11, color=AMBER, fontweight="bold")
+            fontsize=11, color=VIOLET, fontweight="bold")
 
     ax.set_xticks([0, 1])
     ax.set_xticklabels(labels, fontsize=10.5, color=INK)
     ax.set_yticks([0, 0.25, 0.5, 0.75, 1.0])
     ax.set_yticklabels(["0%", "25%", "50%", "75%", "100%"])
-    ax.add_patch(Rectangle((0, 0), 0, 0, color=AMBER, label="autonomous grasp-and-lift success"))
+    ax.add_patch(Rectangle((0, 0), 0, 0, color=VIOLET, label="autonomous grasp-and-lift success"))
     ax.add_patch(Rectangle((0, 0), 0, 0, color=NEUTRAL, label="rollouts needing intervention"))
     headline(ax, "Corrections at the states the policy actually reaches",
              "Real-robot grasp-and-lift rollouts, before and after one DAgger round")
@@ -259,7 +262,7 @@ def figure_memory() -> None:
     ax.set_ylim(-0.6, len(labels) - 0.4)
 
     for index, (value, count) in enumerate(zip(fp16, params, strict=True)):
-        colour = [AMBER, BLUE, AQUA][index]
+        colour = [VIOLET, TEAL, OCHRE][index]
         ax.barh(index, value, height=0.5, color=colour, linewidth=0)
         ax.text(value + max(fp16) * 0.02, index,
                 f"{value:.2f} GB   ·   {count:.3f} B params",
@@ -299,7 +302,7 @@ def figure_concurrency() -> None:
     recessive(ax)
 
     for index, (mem, temp) in enumerate(zip(memory, temps, strict=True)):
-        rounded_bar(ax, index, mem, 0.46, AMBER)
+        rounded_bar(ax, index, mem, 0.46, VIOLET)
         ax.text(index, mem + 1.0, f"{mem:.1f} GB", ha="center", va="bottom",
                 fontsize=10, color=INK, fontweight="bold")
         ax.text(index, mem / 2, f"{temp}°C", ha="center", va="center",
@@ -311,9 +314,9 @@ def figure_concurrency() -> None:
     ax.text(len(processes), 34, "not tested", ha="center", va="bottom",
             fontsize=9, color=INK_MUTED, style="italic")
 
-    ax.axhline(48, color=ORANGE, linewidth=1.5, linestyle="--")
+    ax.axhline(48, color=ROSE, linewidth=1.5, linestyle="--")
     ax.text(len(processes) + 0.1, 46.5, "A6000 capacity — 48 GB", ha="right", va="top",
-            fontsize=9, color=ORANGE, fontweight="bold")
+            fontsize=9, color=ROSE, fontweight="bold")
 
     ax.set_xticks(range(len(processes) + 1))
     ax.set_xticklabels([f"{n}×" for n in processes] + ["4×"], fontsize=10.5, color=INK)
@@ -349,16 +352,16 @@ def figure_freeze() -> None:
     ax.set_ylim(0, card_gb * 1.06)
     recessive(ax)
     for index in positions:
-        colour = AMBER if max_batch[index] else NEUTRAL
+        colour = VIOLET if max_batch[index] else NEUTRAL
         rounded_bar(ax, index, peaks[index], 0.56, colour)
         ax.text(index, peaks[index] + 1.1, f"{peaks[index]:.1f}", ha="center",
                 va="bottom", fontsize=9, color=INK)
         if not max_batch[index]:
             ax.text(index, peaks[index] / 2, "OOM", ha="center", va="center",
                     fontsize=9.5, fontweight="bold", color=SURFACE)
-    ax.axhline(card_gb, color=ORANGE, linewidth=1.2, linestyle=(0, (4, 3)))
+    ax.axhline(card_gb, color=ROSE, linewidth=1.2, linestyle=(0, (4, 3)))
     ax.text(-0.52, card_gb + 0.7, "A6000 48 GB", ha="left", va="bottom",
-            fontsize=8.5, color=ORANGE)
+            fontsize=8.5, color=ROSE)
     ax.set_xticks(list(positions))
     ax.set_xticklabels(labels, fontsize=9.5, color=INK)
     ax.set_title("Peak training memory at the largest batch that fit", fontsize=12,
@@ -371,7 +374,7 @@ def figure_freeze() -> None:
     ax.set_ylim(0, 116)
     recessive(ax)
     for index in positions:
-        colour = AMBER if max_batch[index] else NEUTRAL
+        colour = VIOLET if max_batch[index] else NEUTRAL
         rounded_bar(ax, index, trainable[index], 0.56, colour)
         runs = bool(max_batch[index])
         ax.text(index, trainable[index] + 2.6, f"{trainable[index]:.1f}%", ha="center",

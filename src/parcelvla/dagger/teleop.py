@@ -1,36 +1,23 @@
-"""SpaceMouse teleoperation and automatic failure detection.
+"""Noticing that the policy is in trouble, before a human does.
 
-The human half of the DAgger loop. A 3Dconnexion SpaceMouse gives six analogue axes —
-three translation, three rotation — which map directly onto the relative-EEF action
-space the policy already predicts in. That correspondence is the reason this device
-was chosen over a gamepad: a correction is expressed in *exactly the same units and
-frame* as the policy output, so a corrected frame needs no conversion before it
-becomes a training target.
+The operator is not the first line of detection. By the time a person sees a failure,
+decides to act and moves their hand, about a second has passed - and on a 10 Hz loop
+that is ten steps of a policy going somewhere wrong. These detectors run every frame.
 
-Two mechanisms
---------------
-:class:`SpaceMouseTeleop` reads the device and produces deltas.
-:class:`FailureDetector` watches the rollout and flags likely failures **before** a
-human notices, which matters because reaction time is the dominant cost in a DAgger
-session — every frame between the policy going wrong and the human reacting is a frame
-of bad data.
-
-Takeover policy
----------------
-Takeover is deliberately *not* automatic. The detector raises a flag; a person decides.
-An auto-takeover on a heuristic threshold produces corrections for states the policy
-would have recovered from on its own, which teaches it to expect help it will not get
-at deployment time.
+The cheapest one is the most useful. If the hand is commanded closed and the finger
+encoders report near-open, there is nothing between the fingers. No vision, no force
+sensor, no extra hardware - the encoders already report it, every frame, and it
+catches the most common failure on this task before the arm starts a lift that is
+going to end with an empty hand.
 """
+
 
 from __future__ import annotations
 
 import logging
-import time
 from collections import deque
 from dataclasses import dataclass, field
 from enum import Enum
-from typing import Any
 
 import numpy as np
 
@@ -39,157 +26,6 @@ from parcelvla.dagger.corrections import FailureMode
 LOGGER = logging.getLogger(__name__)
 
 
-@dataclass
-class SpaceMouseState:
-    """One poll of the device."""
-
-    x: float = 0.0
-    y: float = 0.0
-    z: float = 0.0
-    roll: float = 0.0
-    pitch: float = 0.0
-    yaw: float = 0.0
-    buttons: tuple[bool, ...] = ()
-    timestamp: float = field(default_factory=time.time)
-
-    @property
-    def magnitude(self) -> float:
-        return float(
-            np.linalg.norm([self.x, self.y, self.z, self.roll, self.pitch, self.yaw])
-        )
-
-    def as_delta(
-        self, translation_scale: float, rotation_scale: float
-    ) -> np.ndarray:
-        """The six-vector delta this deflection represents, in policy action units."""
-        return np.array(
-            [
-                self.x * translation_scale,
-                self.y * translation_scale,
-                self.z * translation_scale,
-                self.roll * rotation_scale,
-                self.pitch * rotation_scale,
-                self.yaw * rotation_scale,
-            ],
-            dtype=np.float32,
-        )
-
-
-@dataclass
-class SpaceMouseTeleop:
-    """Read a 3Dconnexion SpaceMouse and turn deflection into relative-EEF deltas.
-
-    Args:
-        deadzone: Deflection below this is treated as zero. The device rests slightly
-            off-centre and drifts with temperature; without a deadzone an untouched
-            SpaceMouse registers as a continuous intervention and every rollout is
-            labelled corrected.
-        translation_scale: Metres of EEF motion per unit of full deflection, per step.
-        rotation_scale: Radians per unit of full deflection, per step.
-        engage_threshold: Magnitude above which the human is considered to have taken
-            over. Above the deadzone so a brush against the puck does not count.
-        release_frames: Consecutive below-threshold polls before the human is
-            considered to have released. Debounces the moment of letting go, which is
-            otherwise recorded as several micro-interventions.
-    """
-
-    deadzone: float = 0.08
-    translation_scale: float = 0.01
-    rotation_scale: float = 0.05
-    engage_threshold: float = 0.15
-    release_frames: int = 5
-
-    _device: Any = field(default=None, init=False, repr=False)
-    _engaged: bool = field(default=False, init=False)
-    _quiet_polls: int = field(default=0, init=False)
-
-    def open(self) -> None:
-        """Connect to the device. Idempotent."""
-        if self._device is not None:
-            return
-        try:
-            import pyspacemouse
-        except ImportError as exc:  # pragma: no cover - dependency-gated
-            raise RuntimeError(
-                "SpaceMouseTeleop needs pyspacemouse. "
-                "Install with: pip install 'parcelvla[teleop]'"
-            ) from exc
-
-        if not pyspacemouse.open():
-            raise RuntimeError("Could not open a SpaceMouse. Check the USB connection.")
-        self._device = pyspacemouse
-        LOGGER.info("SpaceMouse connected")
-
-    def close(self) -> None:
-        if self._device is not None:
-            self._device.close()
-            self._device = None
-
-    def _apply_deadzone(self, value: float) -> float:
-        """Rescale past the deadzone so the usable range still spans [0, 1].
-
-        Subtracting the deadzone without rescaling would make the first usable
-        deflection jump from 0 to 0.08, which feels like a dead spot followed by a
-        lurch.
-        """
-        if abs(value) < self.deadzone:
-            return 0.0
-        sign = 1.0 if value > 0 else -1.0
-        return sign * (abs(value) - self.deadzone) / (1.0 - self.deadzone)
-
-    def poll(self) -> SpaceMouseState:
-        """Read the device once, with the deadzone applied."""
-        self.open()
-        raw = self._device.read()
-        return SpaceMouseState(
-            x=self._apply_deadzone(raw.x),
-            y=self._apply_deadzone(raw.y),
-            z=self._apply_deadzone(raw.z),
-            roll=self._apply_deadzone(raw.roll),
-            pitch=self._apply_deadzone(raw.pitch),
-            yaw=self._apply_deadzone(raw.yaw),
-            buttons=tuple(bool(button) for button in getattr(raw, "buttons", ())),
-        )
-
-    def update_engagement(self, state: SpaceMouseState) -> bool:
-        """Track engage/release with debouncing. Returns whether the human is driving."""
-        if state.magnitude >= self.engage_threshold:
-            if not self._engaged:
-                LOGGER.info("human took over")
-            self._engaged = True
-            self._quiet_polls = 0
-        elif self._engaged:
-            self._quiet_polls += 1
-            if self._quiet_polls >= self.release_frames:
-                LOGGER.info("human released")
-                self._engaged = False
-                self._quiet_polls = 0
-        return self._engaged
-
-    @property
-    def engaged(self) -> bool:
-        return self._engaged
-
-    def delta(self, state: SpaceMouseState) -> np.ndarray:
-        return state.as_delta(self.translation_scale, self.rotation_scale)
-
-    def blend(
-        self, policy_action: np.ndarray, state: SpaceMouseState, authority: float = 1.0
-    ) -> np.ndarray:
-        """Mix a human delta with the policy's.
-
-        ``authority=1.0`` is full takeover; below that is shared control, where the
-        human nudges a policy that is broadly right. Shared control produces gentler
-        corrections and is the better mode for a policy that is close but imprecise -
-        full takeover on a nearly-correct policy overwrites the parts it had right.
-        """
-        human = self.delta(state)
-        if authority >= 1.0:
-            return human
-        return (1.0 - authority) * np.asarray(policy_action, dtype=np.float32) + authority * human
-
-
-# ── automatic failure detection ───────────────────────────────────────────
 class DetectorSignal(str, Enum):
     """What the detector noticed."""
 

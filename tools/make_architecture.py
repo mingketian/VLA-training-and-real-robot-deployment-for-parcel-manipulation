@@ -25,16 +25,16 @@ ROOT = Path(__file__).resolve().parent.parent
 TABLES = ROOT / "results" / "tables"
 FIGURES = ROOT / "results" / "figures"
 
-# Palette shared with tools/make_figures.py, validated for CVD separation.
-AMBER, BLUE, AQUA, ORANGE = "#eda100", "#2a78d6", "#1baf7a", "#eb6834"
-INK, INK_SOFT, INK_MUTED = "#0b0b0b", "#52514e", "#84837c"
-SURFACE, CARD, BORDER, RULE = "#fcfcfb", "#ffffff", "#e3e2dc", "#d5d4ce"
+# Palette shared with tools/make_figures.py; see there for the validation method.
+VIOLET, TEAL, OCHRE, ROSE = "#5b4fd1", "#0d857c", "#9a6a05", "#a12f52"
+INK, INK_SOFT, INK_MUTED = "#14131a", "#4a4757", "#7d798c"
+SURFACE, CARD, BORDER, RULE = "#fbfaf9", "#ffffff", "#e6e3ec", "#d6d3de"
 
 FONT = "Helvetica Neue, Helvetica, Arial, sans-serif"
 MONO = "SF Mono, Menlo, Consolas, monospace"
 
 # ── geometry ──────────────────────────────────────────────────────────────
-WIDTH, HEIGHT = 1272, 906
+WIDTH, HEIGHT = 1272, 1074
 GUTTER_RIGHT = 118          # band labels are right-aligned here
 CARD_X = (148, 414, 680, 946)
 CARD_W, CARD_H = 240, 106
@@ -69,14 +69,14 @@ BANDS: tuple[Band, ...] = (
     Band(
         number="01",
         label="Demonstrations",
-        accent=BLUE,
+        accent=TEAL,
         span="teleoperated capture",
-        flow_note="trains",
+        flow_note="defines",
         cards=(
             Card("Teleop capture", (
-                "4x RealSense 424x240 @ 30 Hz",
-                "dual-arm TCP pose, 6-DoF each",
-                "hand encoders, 0-1000 index space",
+                "3 policy views @ 424x240, 30 Hz",
+                "right-arm TCP pose, 6-DoF",
+                "middle finger, 0-82 degrees",
             )),
             Card("Episode validator", (
                 "length, timing gaps, pose jumps",
@@ -85,49 +85,49 @@ BANDS: tuple[Band, ...] = (
             )),
             Card("Frame converter", (
                 "absolute pose -> relative EEF",
-                "hand index -> radians",
+                "rotvec, identified not assumed",
                 "a(t) = s(t+1), one frame dropped",
             )),
             Card("Dataset", (
                 "LeRobot layout, per-key stats",
                 "modality.json declares the tag",
-                "24-d state, 24-d action",
+                "7-d action: 6 EEF + 1 gripper",
             )),
         ),
     ),
     Band(
         number="02",
-        label="Policy",
-        accent=ORANGE,
+        label="Task & policy",
+        accent=TEAL,
         span="fine-tuning, off-robot",
         flow_note="evaluated by",
         cards=(
+            Card("Parcel-pick task", (
+                "approach, grasp, lift",
+                "place and return are scripted",
+                "policy holds the arm 13 s max",
+            )),
             Card("GR00T N1.7-3B", (
                 "Cosmos-Reason2-2B backbone",
                 "diffusion action head",
                 "3.144 B parameters total",
             )),
-            Card("Embodiment tag", (
-                "OXE_DROID_RELATIVE_EEF",
-                "_RELATIVE_JOINT",
-                "relative is the whole contract",
-            )),
-            Card("Fine-tune", (
-                "head + projector trainable",
+            Card("Freeze strategy", (
+                "projector + action head",
                 "1.62 B of 3.14 B = 51.5%",
-                "backbone frozen",
+                "16 bytes per trainable param",
             )),
             Card("Checkpoint", (
                 "chunk size 40 (H=50 fails)",
+                "loss gate < 0.01",
                 "FP16, 5.86 GB of weights",
-                "6.43 GB resident at 1 frame",
             )),
         ),
     ),
     Band(
         number="03",
         label="Evaluation",
-        accent=AQUA,
+        accent=OCHRE,
         span="off-robot, before anything moves",
         flow_note="gates",
         cards=(
@@ -156,9 +156,9 @@ BANDS: tuple[Band, ...] = (
     Band(
         number="04",
         label="Deployment",
-        accent=AMBER,
+        accent=VIOLET,
         span="on-robot, 10 Hz closed loop",
-        flow_note="fails into",
+        flow_note="handed off by",
         cards=(
             Card("Policy client", (
                 "0.2223 s mean, 0.2828 s P90",
@@ -177,37 +177,66 @@ BANDS: tuple[Band, ...] = (
             )),
             Card("SIASUN Duco", (
                 "servoj_pose, 192.168.1.236",
-                "non-uniform hand index tables",
-                "closed-loop grasp-and-lift",
+                "hand index tables, one descending",
+                "waist held, base parked",
             )),
         ),
     ),
     Band(
         number="05",
-        label="Correction",
-        accent=INK_SOFT,
-        span="operator present, DAgger rounds",
+        label="Arbitration",
+        accent=VIOLET,
+        span="policy and scripted control",
+        flow_note="fails into",
+        cards=(
+            Card("Phase machine", (
+                "home -> approach -> grasp -> lift",
+                "-> place -> return -> home",
+                "explicit, never inferred",
+            )),
+            Card("Grasp check", (
+                "finger encoders before the lift",
+                "an empty hand costs a full cycle",
+                "free: no vision, no force sensor",
+            )),
+            Card("Scripted phases", (
+                "movej2 between known poses",
+                "no perception to learn",
+                "recovery is scripted too",
+            )),
+            Card("Cycle result", (
+                "picked / attempted",
+                "failures attributed to a phase",
+                "the number the cell is paid for",
+            )),
+        ),
+    ),
+    Band(
+        number="06",
+        label="Correction & RL",
+        accent=ROSE,
+        span="operator present, then optimised",
         flow_note="",
         cards=(
             Card("Failure detector", (
                 "no progress, oscillation",
                 "guard storm, empty grasp",
-                "encoders catch the last one free",
+                "faster than a human reacts",
             )),
             Card("SpaceMouse takeover", (
                 "6-DoF, deadzone rescaled",
                 "debounced release",
-                "shared authority blend",
-            )),
-            Card("Segment aggregator", (
-                "10 frames before the takeover",
-                "5 after the release",
-                "corrective samples weighted 3x",
+                "10 frames before, 5 after",
             )),
             Card("DAgger round", (
+                "corrective samples weighted 3x",
                 "autonomous 30% -> 55%",
                 "intervention 70% -> 35%",
-                "coverage reported per mode",
+            )),
+            Card("Residual RL", (
+                "frozen VLA + bounded residual",
+                "+-8 mm, +-3 deg envelope",
+                "a round that fails is discarded",
             )),
         ),
     ),
@@ -398,8 +427,8 @@ def _feedback_rail() -> list[str]:
 def _header() -> list[str]:
     return [
         _text(24, 36, "ParcelVLA", size=19, colour=INK, weight="bold"),
-        _text(24, 58, "GR00T N1.7 vision-language-action policies on a dual-arm SIASUN "
-                      "cobot — demonstration to closed loop",
+        _text(24, 58, "GR00T N1.7 vision-language-action policies on a SIASUN Songyi "
+                      "humanoid — demonstration to closed loop to reinforcement learning",
               size=10.6, colour=INK_SOFT),
         f'<line x1="24" y1="72" x2="{WIDTH - 24}" y2="72" stroke="{BORDER}" stroke-width="1"/>',
     ]

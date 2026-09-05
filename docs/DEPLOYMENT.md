@@ -64,11 +64,18 @@ moves and the policy looks broken.
 
 ### Rotation convention
 
-Translation is in metres, rotation in the same axis-angle representation
-`get_tcp_pose_coord` reports. Deltas are added component-wise, which is valid for the
-small per-step rotations this task produces and is exactly inverted by the recording
-side. The 0.35 rad per-step rotation cap exists partly as a safety limit and partly to
-keep that approximation inside its range of validity.
+Translation is in metres, rotation in the same rotation-vector representation
+`get_tcp_pose_coord` reports. Deltas are added component-wise, exactly inverting what the
+recording side does — so the two halves agree by construction, whatever the error of the
+approximation itself.
+
+That error is not negligible at every scale. Component-wise addition of rotation vectors
+approximates composition on SO(3) only while the rotation is small: 0.6° of error at 2.9°
+per step, but **19° at the guards' 0.35 rad cap**
+(`results/tables/rotation_approximation.csv`). The cap is a safety limit on the arm; it
+is not what makes the approximation valid. What makes it valid is that this task's
+per-step rotations are an order of magnitude below the cap. A task that reorients faster
+needs `parcelvla.train.rotation.compose` on both sides instead.
 
 ### Hand indices
 

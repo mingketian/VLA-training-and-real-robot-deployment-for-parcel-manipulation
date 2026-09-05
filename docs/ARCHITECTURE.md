@@ -6,34 +6,38 @@ ParcelVLA is the code around a vision-language-action policy — everything betw
 teleoperated demonstration and an arm that closes on a parcel. The policy itself is
 NVIDIA Isaac GR00T N1.7-3B, used as-is. What this repository contains is the part that
 is specific to *this* robot, *this* task, and the gap between what a VLA emits and what
-a industrial controller accepts.
+an industrial controller accepts.
 
 That gap is the whole project. A VLA outputs a normalised chunk of future actions in
-whatever convention it was trained under. A SIASUN Duco cobot accepts absolute TCP
-poses at a fixed rate and will happily drive straight into the table if you send it the
-wrong ones. Nine modules sit between those two facts.
+whatever convention it was trained under. A SIASUN Duco arm accepts absolute TCP poses
+at a fixed rate and will happily drive straight into the table if you send it the wrong
+ones. Twelve modules sit between those two facts.
 
 ---
 
 ## Module map
 
-| Module | Responsibility | Lines |
+| Module | Responsibility | Files |
 |---|---|---|
-| `parcelvla.embodiment` | What the robot is: DoF, limits, cameras, tag, layouts | `spec.py`, `modality.py` |
+| `parcelvla.embodiment` | What the robot is: DoF, limits, waist, base, cameras, tag | `spec.py`, `modality.py` |
+| `parcelvla.task` | What the robot is *doing*: phases, action space, hand-off | `parcel_pick.py` |
 | `parcelvla.data` | Demonstrations → trainable dataset | `convert.py` |
+| `parcelvla.train` | Fine-tune planning, and the rotation-convention question | `finetune.py`, `rotation.py` |
 | `parcelvla.policy` | Talking to the inference server; the chunk buffer | `client.py` |
 | `parcelvla.control` | Model output → arm poses and hand indices | `arm.py`, `hand.py` |
-| `parcelvla.deploy` | The closed loop, and the robot interface behind it | `node.py` |
+| `parcelvla.deploy` | The closed loop, and the policy/scripted arbitration | `node.py`, `arbiter.py` |
 | `parcelvla.eval` | Open-loop replay against recorded trajectories | `openloop.py` |
-| `parcelvla.dagger` | Failure detection, teleop takeover, correction aggregation | `corrections.py`, `teleop.py` |
+| `parcelvla.teleop` | The SpaceMouse, shared authority, session recording | `spacemouse.py` |
+| `parcelvla.dagger` | Failure detection and correction aggregation | `corrections.py`, `teleop.py` |
+| `parcelvla.rl` | Reward, bounded residual, CEM, gated rounds | `reward.py`, `residual.py`, `loop.py` |
 | `parcelvla.bench` | Memory, latency, sweeps, soak, concurrency | `harness.py` |
 | `parcelvla.config` | Reviewable run configuration, with limits that only tighten | `config.py` |
 
 Every module is importable without a robot, a GPU or a network. The hardware-touching
 parts sit behind protocols (`RobotInterface`) with in-memory implementations
-(`SimulatedRobotInterface`, `ReplayBackend`) so the logic that decides *what to send*
-is testable separately from the code that sends it. 169 tests run in about a second on
-a laptop with nothing plugged in.
+(`SimulatedRobotInterface`, `ReplayBackend`, `SimulatedScripted`) so the logic that
+decides *what to send* is testable separately from the code that sends it. 329 tests run
+in about a second on a laptop with nothing plugged in.
 
 ---
 
@@ -152,6 +156,28 @@ does expose.
 
 ---
 
+## Arbitration
+
+The closed loop above runs during three phases of a six-phase cycle. The other three —
+carrying the parcel to the crate, releasing it, returning home — are scripted joint-space
+motions between known poses, because there is no perception in them to learn.
+
+```
+HOME ──▶ APPROACH ──▶ GRASP ──▶ LIFT ──┼──▶ PLACE ──▶ RETURN ──▶ HOME
+         └──────── VLA policy ────────┘  │   └──── scripted ────┘
+```
+
+The policy holds a real arm for at most 13 seconds per parcel, always from the same home
+pose. `PhaseMachine` advances on events the caller reports, never on state it infers — a
+loop that guesses the phase from the state gets it wrong exactly when the state is wrong.
+Before the lift, the finger encoders are checked: a hand commanded closed that reports
+near-open is holding nothing, and catching that costs nothing while discovering it at the
+crate costs the rest of the cycle.
+
+If a policy phase fails, the recovery is scripted too. See [TASK.md](TASK.md).
+
+---
+
 ## The correction loop
 
 Behaviour cloning fails at the states behaviour cloning produces. The demonstrations
@@ -167,6 +193,13 @@ grabs the SpaceMouse the policy has been in trouble for about a second.
 
 One round took autonomous grasp-and-lift from ~30% to 55%, and cut rollouts needing
 intervention from ~70% to 35%. See [DAGGER.md](DAGGER.md).
+
+DAgger fixes *coverage*: the policy has never seen the states it fails in, so show it
+what to do there. A residual RL layer on top of the frozen VLA fixes *objective*: the
+policy is imitating rather than succeeding, so optimise succeeding directly, inside a
+±8 mm envelope that leaves every guard intact. The two address different failures and
+compose — the corrections are the RL layer's warm start. See [RL.md](RL.md); no
+closed-loop RL success rates are claimed, because none were measured.
 
 ---
 
@@ -190,9 +223,11 @@ worse than no figure.
 
 ## Further reading
 
+- [TASK.md](TASK.md) — the robot, the task, the phases and the hand-off
 - [DATA.md](DATA.md) — capture, validation and conversion
 - [MODEL_AND_TRAINING.md](MODEL_AND_TRAINING.md) — GR00T N1.7, freeze strategies, LoRA
 - [EVALUATION.md](EVALUATION.md) — open-loop methodology and the horizon sweep
 - [BENCHMARKS.md](BENCHMARKS.md) — memory, latency, stability, concurrency
 - [DEPLOYMENT.md](DEPLOYMENT.md) — the SIASUN control stack and bring-up procedure
 - [DAGGER.md](DAGGER.md) — failure modes, takeover, aggregation
+- [RL.md](RL.md) — reward design, bounded residual policy, gated rounds

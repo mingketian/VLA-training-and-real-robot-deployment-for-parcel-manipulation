@@ -18,14 +18,10 @@ from parcelvla.dagger.corrections import (
     summarise_rollouts,
     write_segments,
 )
-from parcelvla.dagger.teleop import (
-    DetectorSignal,
-    FailureDetector,
-    SpaceMouseState,
-    SpaceMouseTeleop,
-)
+from parcelvla.dagger.teleop import DetectorSignal, FailureDetector
 from parcelvla.data.convert import DemonstrationConverter, EpisodeValidator, RawEpisode
 from parcelvla.embodiment.modality import SIASUN_MODALITY, frame_variant, horizon_variant
+from parcelvla.teleop import SpaceMouseState, SpaceMouseTeleop
 
 
 def make_raw(frames: int = 100, *, grasp: bool = True, jump_at: int | None = None) -> RawEpisode:

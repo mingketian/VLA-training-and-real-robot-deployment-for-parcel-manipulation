@@ -1,4 +1,8 @@
-"""DAgger-style correction collection and SpaceMouse teleoperation."""
+"""DAgger-style correction collection: detection, aggregation, weighting.
+
+The SpaceMouse itself lives in :mod:`parcelvla.teleop`; this package is about what to
+do with what the human did.
+"""
 
 from parcelvla.dagger.corrections import (
     ControlSource,
@@ -16,9 +20,8 @@ from parcelvla.dagger.teleop import (
     DetectorEvent,
     DetectorSignal,
     FailureDetector,
-    SpaceMouseState,
-    SpaceMouseTeleop,
 )
+from parcelvla.teleop import SpaceMouseState, SpaceMouseTeleop
 
 __all__ = [
     "ControlSource", "CorrectionAggregator", "CorrectiveSegment", "DetectorEvent",

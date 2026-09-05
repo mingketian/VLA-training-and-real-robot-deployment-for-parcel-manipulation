@@ -7,6 +7,10 @@
     parcelvla convert  recordings/ --out data/parcel_v1   # demonstrations -> dataset
     parcelvla evaluate data/holdout --horizon 16          # open-loop MSE/MAE
     parcelvla sweep    data/holdout                       # horizon sweep
+    parcelvla task                                        # the parcel task and its phases
+    parcelvla plan     --strategy action_head             # a fine-tuning plan, checked
+    parcelvla reward                                      # the RL reward, sanity-checked
+    parcelvla cycle    --cycles 5                         # full pick cycles, simulated
     parcelvla config   configs/deploy_grasp_lift.yaml     # validate and explain a run
     parcelvla rollout  --config configs/deploy_bringup.yaml
     parcelvla rollout  --simulate --steps 64              # closed loop, no robot
@@ -251,6 +255,176 @@ def cmd_dagger(args: argparse.Namespace) -> int:
     return 0
 
 
+def cmd_task(args: argparse.Namespace) -> int:
+    from parcelvla.task import PARCEL_PICK
+
+    if args.json:
+        print(json.dumps(PARCEL_PICK.to_dict(), indent=2))
+    else:
+        print(PARCEL_PICK.describe())
+    return 0
+
+
+def cmd_plan(args: argparse.Namespace) -> int:
+    """Build a fine-tuning plan and refuse it if it will not run."""
+    from parcelvla.train.finetune import (
+        ActionEncoding,
+        FreezeStrategy,
+        PlanError,
+        TrainingPlan,
+    )
+
+    try:
+        plan = TrainingPlan(
+            name=args.name,
+            strategy=FreezeStrategy(args.strategy),
+            action_encoding=ActionEncoding(args.encoding),
+            vision_layers_unfrozen=args.vision_layers,
+            batch_size=args.batch,
+            action_horizon=args.horizon,
+            num_views=args.views,
+            gpu_memory_gb=args.gpu_gb,
+        )
+        plan.validate()
+    except PlanError as exc:
+        print(f"error: {exc}", file=sys.stderr)
+        return 2
+
+    if args.json:
+        print(json.dumps(plan.to_dict(), indent=2))
+    else:
+        print(plan.describe())
+    return 0
+
+
+def cmd_reward(args: argparse.Namespace) -> int:
+    from parcelvla.rl.reward import PARCEL_REWARD, describe, sanity_check
+
+    print(describe(PARCEL_REWARD))
+    return 1 if sanity_check(PARCEL_REWARD) else 0
+
+
+def cmd_convention(args: argparse.Namespace) -> int:
+    """Ask a recording which rotation convention it is in.
+
+    Two different questions, depending on what the recording contains.
+
+    With a ``--delta-key``, the recording holds independently captured deltas, and the
+    question is the real one: under which convention does composing the recorded delta
+    onto the recorded pose land on the next pose? That identifies the convention.
+
+    Without one, the only deltas available are component-wise differences of the
+    absolute rotations - which is exactly what ``data/convert.py`` computes. The
+    question then is not *which convention* but *how much error component-wise
+    differencing incurs* under each. That is a useful number, and it is a different
+    claim, so it is reported as a different claim.
+    """
+    import numpy as np
+
+    from parcelvla.train.rotation import identify_convention
+
+    path = Path(args.recording)
+    if not path.is_file():
+        print(f"error: {path} is not a file", file=sys.stderr)
+        return 2
+
+    payload = np.load(path, allow_pickle=True)
+    if args.key not in payload.files:
+        print(
+            f"error: {path.name} has no array {args.key!r}; found {sorted(payload.files)}",
+            file=sys.stderr,
+        )
+        return 2
+
+    rotations = np.asarray(payload[args.key])[:, 3:6]
+    identifying = args.delta_key is not None
+
+    if identifying:
+        if args.delta_key not in payload.files:
+            print(
+                f"error: {path.name} has no array {args.delta_key!r}; "
+                f"found {sorted(payload.files)}",
+                file=sys.stderr,
+            )
+            return 2
+        deltas = np.asarray(payload[args.delta_key])
+        deltas = deltas[:, 3:6] if deltas.shape[1] >= 6 else deltas
+    else:
+        deltas = np.diff(rotations, axis=0)
+
+    try:
+        scores = identify_convention(rotations, deltas)
+    except ValueError as exc:
+        print(f"error: {exc}", file=sys.stderr)
+        return 2
+
+    print(f"{len(rotations)} frames from {path.name}")
+    for score in scores:
+        print(f"  {score}")
+
+    best = scores[0]
+    if identifying:
+        runner_up = scores[1] if len(scores) > 1 else None
+        if runner_up and runner_up.mean_residual_rad < best.mean_residual_rad * 10:
+            print(
+                "\nverdict: inconclusive - the conventions are within an order of "
+                "magnitude of each other, so this trajectory does not rotate enough "
+                "to separate them."
+            )
+            return 1
+        print(f"\nverdict: {best.convention.value}")
+        return 0
+
+    print(
+        "\nnote: no --delta-key given, so the deltas are component-wise differences of "
+        "the absolute rotations - the same thing data/convert.py computes. This "
+        "measures how much error that approximation incurs, not which convention the "
+        "recording is in."
+    )
+    print(
+        f"verdict: component-wise differencing costs {best.mean_residual_deg:.3f} deg "
+        f"mean under {best.convention.value}"
+        + (
+            "  (small: valid at this rotation scale)"
+            if best.mean_residual_deg < 1.0
+            else "  (large: compose on SO(3) instead of subtracting)"
+        )
+    )
+    return 0
+
+
+def cmd_cycle(args: argparse.Namespace) -> int:
+    """Run full pick cycles off-robot, arbitrated between policy and scripted phases."""
+    from parcelvla.deploy.arbiter import ParcelCycle, SimulatedScripted
+    from parcelvla.deploy.node import RolloutTrace, StopReason
+
+    heights = {"value": 0.30}
+
+    def run_phase(phase, budget: int) -> RolloutTrace:
+        from parcelvla.task import Phase
+
+        trace = RolloutTrace()
+        trace.stop_reason = StopReason.COMPLETED
+        trace.steps = [None] * (budget // 2)  # type: ignore[list-item]
+        if phase is Phase.APPROACH:
+            heights["value"] = 0.30      # back at table height for a new parcel
+        elif phase is Phase.LIFT:
+            heights["value"] = 0.50      # cleared the table
+        return trace
+
+    cycle = ParcelCycle(
+        run_policy_phase=run_phase,
+        scripted=SimulatedScripted(),
+        grasp_check=lambda: [400, 400, 400, 400, 500, 500],
+        height_check=lambda: heights["value"],
+    )
+    print(cycle.describe(), file=sys.stderr)
+    print(file=sys.stderr)
+    result = cycle.run(cycles=args.cycles)
+    print(result.summary())
+    return 0
+
+
 def cmd_config(args: argparse.Namespace) -> int:
     """Load a run config, validate it, and print what it will actually do."""
     from parcelvla.config import ConfigError, RunConfig
@@ -354,6 +528,47 @@ def build_parser() -> argparse.ArgumentParser:
     rollout.add_argument("--steps", type=int, help="override the config's step ceiling")
     rollout.add_argument("--show-guards", action="store_true")
     rollout.set_defaults(func=cmd_rollout)
+
+    task = sub.add_parser("task", help="print the parcel task and its phases")
+    task.add_argument("--json", action="store_true")
+    task.set_defaults(func=cmd_task)
+
+    plan = sub.add_parser("plan", help="build and check a fine-tuning plan")
+    plan.add_argument("--name", default="parcel_pick")
+    plan.add_argument(
+        "--strategy", default="action_head",
+        choices=[
+            "action_head", "action_head_plus_vision_top", "freeze_llm",
+            "freeze_vit", "full",
+        ],
+    )
+    plan.add_argument("--encoding", default="relative", choices=["relative", "absolute"])
+    plan.add_argument("--vision-layers", type=int, default=0)
+    plan.add_argument("--batch", type=int, default=64)
+    plan.add_argument("--horizon", type=int, default=16)
+    plan.add_argument("--views", type=int, default=3)
+    plan.add_argument("--gpu-gb", type=float, default=48.0)
+    plan.add_argument("--json", action="store_true")
+    plan.set_defaults(func=cmd_plan)
+
+    reward = sub.add_parser("reward", help="print the RL reward and its sanity check")
+    reward.set_defaults(func=cmd_reward)
+
+    convention = sub.add_parser(
+        "convention", help="identify a recording's rotation convention"
+    )
+    convention.add_argument("recording")
+    convention.add_argument("--key", default="right_arm_pose")
+    convention.add_argument(
+        "--delta-key",
+        help="array of independently recorded deltas; without it the command measures "
+        "the error of component-wise differencing rather than identifying a convention",
+    )
+    convention.set_defaults(func=cmd_convention)
+
+    cycle = sub.add_parser("cycle", help="run full pick cycles off-robot")
+    cycle.add_argument("--cycles", type=int, default=3)
+    cycle.set_defaults(func=cmd_cycle)
 
     config_cmd = sub.add_parser("config", help="validate a run config and explain it")
     config_cmd.add_argument("config")

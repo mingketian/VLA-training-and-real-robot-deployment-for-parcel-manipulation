@@ -1,4 +1,4 @@
-"""The SIASUN dual-arm embodiment.
+"""The SIASUN Songyi humanoid embodiment.
 
 A VLA policy is only as transferable as its embodiment description. GR00T ships with
 tags for the embodiments it was pretrained on — `OXE_DROID`, `GR1`, `SO100` — and each
@@ -13,9 +13,23 @@ four.
 
 The robot
 ---------
-Two 7-DoF SIASUN Duco cobot arms, each with a 6-DoF dexterous hand, controlled over
-the Duco TCP API on ports 7003 (left) and 7004 (right). Four Intel RealSense cameras;
-two of them (top and right-wrist) carry the policy's visual input.
+A SIASUN **Songyi (松羿) Agile** wheeled humanoid — the mobile-manipulation platform in
+SIASUN's OneHub (羿枢) embodied-AI line. It is not a table-mounted cobot, and the
+difference shows up in the code: there is a torso, a waist joint, a head, and an
+omnidirectional wheeled base under everything.
+
+What the policy actually drives is the upper body:
+
+* two 7-DoF arms, each on the Duco TCP API (ports 7003 left, 7004 right)
+* two 6-DoF dexterous hands, commanded in a 0-1000 index space, not radians
+* a waist joint, published over ROS 2 ``waist_interface``, held fixed during a rollout
+* four Intel RealSense cameras: head, top, and one on each wrist
+
+Fixing the waist is a decision, not an omission. A moving base and a moving waist both
+change the mapping between the arm's base frame and the world, and a relative-EEF
+policy has no way to observe that it happened — the deltas it predicts are expressed in
+a frame that quietly moved underneath them. The base is parked and the waist is held
+for the whole rollout so the arm's base frame is the one constant in the system.
 
 The convention that matters
 ---------------------------
@@ -193,6 +207,41 @@ class HandSpec:
 
 
 @dataclass(frozen=True)
+class WaistSpec:
+    """The torso joint, and why it does not move during a rollout.
+
+    The waist is commandable (``waist_interface/WaistCtl``) and is reported back
+    (``WaistSts``). It is held at a fixed posture for the entire rollout anyway: a
+    relative-EEF policy predicts deltas in the arm's base frame, and moving the waist
+    moves that frame without telling the policy. The recorded pose is the one the
+    demonstrations were collected at, so a rollout that starts from a different waist
+    angle is out of distribution before the first inference call.
+    """
+
+    dof: int = 2
+    joint_names: tuple[str, ...] = ("waist_pitch", "waist_yaw")
+    hold_pose_rad: tuple[float, ...] = (0.0, 0.0)
+    ros_topic_command: str = "/waist_ctl"
+    ros_topic_state: str = "/waist_sts"
+    moves_during_rollout: bool = False
+
+
+@dataclass(frozen=True)
+class BaseSpec:
+    """The omnidirectional wheeled base, parked for manipulation.
+
+    The Agile variant's base can translate sideways and turn in place without swing
+    room, which is what makes the platform useful on a packing line. None of that is
+    exercised here: the parcel task is a stationary manipulation task, the base is
+    parked before the rollout starts, and mobile manipulation is out of scope for this
+    policy. Recorded so the reader knows it was a choice.
+    """
+
+    kind: str = "omnidirectional_wheeled"
+    parked_during_rollout: bool = True
+
+
+@dataclass(frozen=True)
 class CameraSpec:
     """One RealSense camera and the role it plays for the policy."""
 
@@ -223,7 +272,8 @@ CAMERAS: tuple[CameraSpec, ...] = (
 class EmbodimentSpec:
     """The complete description of the robot a policy is being deployed onto."""
 
-    name: str = "siasun_dual_arm"
+    name: str = "siasun_songyi_agile"
+    platform: str = "SIASUN Songyi (\u677e\u7fbf) Agile wheeled humanoid \u00b7 OneHub (\u7fbf\u67a2)"
     gr00t_embodiment_tag: str = "OXE_DROID_RELATIVE_EEF_RELATIVE_JOINT"
     arm_dof: int = 7
     eef_dim: int = 6
@@ -231,6 +281,8 @@ class EmbodimentSpec:
 
     action_space: ActionSpace = ActionSpace.RELATIVE_EEF
     hand: HandSpec = field(default_factory=HandSpec)
+    waist: WaistSpec = field(default_factory=WaistSpec)
+    base: BaseSpec = field(default_factory=BaseSpec)
     arm_limits: JointLimits = ARM_JOINT_LIMITS
     cartesian_limits: CartesianLimits = field(default_factory=CartesianLimits)
     cameras: tuple[CameraSpec, ...] = CAMERAS
@@ -318,9 +370,13 @@ class EmbodimentSpec:
         """A one-screen summary, for logs and the CLI."""
         lines = [
             f"embodiment: {self.name}  (GR00T tag: {self.gr00t_embodiment_tag})",
+            f"  platform     : {self.platform}",
             f"  action space : {self.action_space.value}",
             f"  arms         : 2 x {self.arm_dof}-DoF, {self.eef_dim}-D TCP pose",
             f"  hands        : 2 x {self.hand.dof}-DoF, index-space controller",
+            f"  waist        : {self.waist.dof}-DoF, held at "
+            f"{list(self.waist.hold_pose_rad)} during a rollout",
+            f"  base         : {self.base.kind}, parked",
             f"  state dim    : {self.total_state_dim}  {list(self.state_keys)}",
             f"  action dim   : {self.total_action_dim}",
             f"  horizon      : {self.action_horizon} steps @ {self.control_rate_hz:.0f} Hz",
@@ -335,5 +391,9 @@ class EmbodimentSpec:
         return "\n".join(lines)
 
 
-SIASUN_DUAL_ARM = EmbodimentSpec()
+SIASUN_SONGYI = EmbodimentSpec()
 """The deployed embodiment."""
+
+SIASUN_DUAL_ARM = SIASUN_SONGYI
+"""Backwards-compatible alias. The upper body is what the policy drives, and it is a
+dual-arm system; the platform under it is a humanoid."""

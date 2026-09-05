@@ -36,10 +36,20 @@ jobs:
       - name: The CLI runs without a robot
         run: |
           parcelvla embodiment
+          parcelvla task
           parcelvla modality --frames 4 --horizon 16
+          parcelvla plan --strategy action_head --batch 64
+          parcelvla reward
+          parcelvla cycle --cycles 3
           parcelvla config configs/deploy_grasp_lift.yaml
           parcelvla rollout --config configs/deploy_grasp_lift.yaml --simulate --steps 32
           parcelvla results --table horizon_sweep
+
+      - name: A plan that cannot run is refused
+        run: |
+          if parcelvla plan --strategy full --batch 1; then
+            echo "expected the full fine-tune plan to be refused"; exit 1
+          fi
 
       - name: Figures still match their tables
         # A diagram that quotes a metric its table no longer supports is worse than
