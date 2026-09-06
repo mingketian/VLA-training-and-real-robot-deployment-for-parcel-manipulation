@@ -36,7 +36,7 @@ ones. Twelve modules sit between those two facts.
 Every module is importable without a robot, a GPU or a network. The hardware-touching
 parts sit behind protocols (`RobotInterface`) with in-memory implementations
 (`SimulatedRobotInterface`, `ReplayBackend`, `SimulatedScripted`) so the logic that
-decides *what to send* is testable separately from the code that sends it. 329 tests run
+decides *what to send* is testable separately from the code that sends it. 351 tests run
 in about a second on a laptop with nothing plugged in.
 
 ---

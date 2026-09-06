@@ -3,11 +3,15 @@
 Before a VLA policy goes on a robot, five questions have to be answered with numbers,
 because each one has a failure mode that only appears in production.
 
-All measurements: single **NVIDIA RTX A6000 48 GB**, Isaac GR00T-N1.7-3B, PyTorch
+All measurements: single **NVIDIA RTX A6000 48 GB**, Isaac GR00T-N1.7-**3B**, PyTorch
 inference, `demo_data/droid_sample`, embodiment tag
 `OXE_DROID_RELATIVE_EEF_RELATIVE_JOINT`. Raw provenance in
 `results/tables/provenance.json`; the source notes are preserved verbatim in
 `reference/original/benchmark_notes_zh.md`.
+
+The 7B variant was also deployed on the cell, but nothing here was measured on it — see
+[MODEL_AND_TRAINING](MODEL_AND_TRAINING.md#two-checkpoints-one-of-them-measured) and
+[COVERAGE](COVERAGE.md).
 
 ---
 

@@ -13,12 +13,12 @@ NVIDIA Isaac GR00T N1.7 → 7-DoF task policy → relative-EEF control → close
 <br>
 
 [![Robot](https://img.shields.io/badge/robot-SIASUN%20Songyi%20Agile%20humanoid-5b4fd1?style=for-the-badge&labelColor=14131a)](docs/TASK.md)
-[![Policy](https://img.shields.io/badge/policy-Isaac%20GR00T%20N1.7--3B-5b4fd1?style=for-the-badge&labelColor=14131a)](docs/MODEL_AND_TRAINING.md)
+[![Policy](https://img.shields.io/badge/policy-Isaac%20GR00T%20N1.7--3B%20%2F%207B-5b4fd1?style=for-the-badge&labelColor=14131a)](docs/MODEL_AND_TRAINING.md)
 
 [![Control](https://img.shields.io/badge/control-10%20Hz%20·%20H%3D16-0d857c?style=flat-square&labelColor=14131a)](docs/ARCHITECTURE.md)
 [![Stack](https://img.shields.io/badge/stack-ROS%202%20Humble%20·%20PyTorch-0d857c?style=flat-square&labelColor=14131a)](docs/DEPLOYMENT.md)
 [![Action](https://img.shields.io/badge/action-7--d%20·%206%20EEF%20%2B%201%20gripper-9a6a05?style=flat-square&labelColor=14131a)](docs/TASK.md)
-[![Tests](https://img.shields.io/badge/tests-338%20passing-a12f52?style=flat-square&labelColor=14131a)](tests/)
+[![Tests](https://img.shields.io/badge/tests-351%20passing-a12f52?style=flat-square&labelColor=14131a)](tests/)
 [![Python](https://img.shields.io/badge/python-3.10%2B-a12f52?style=flat-square&labelColor=14131a)](pyproject.toml)
 
 </div>
@@ -29,10 +29,10 @@ NVIDIA Isaac GR00T N1.7 → 7-DoF task policy → relative-EEF control → close
 > **Shenyang, CN · June – August 2025**
 >
 > End-to-end VLA training and real-robot deployment for parcel manipulation on a SIASUN
-> Songyi (松羿) Agile humanoid: benchmarking GR00T N1.7 to its limits before it touched
-> hardware, fine-tuning it for a task-specific 7-DoF action space, bridging its
-> normalised predictions to the SIASUN control stack, and closing the loop with
-> DAgger corrections and a bounded residual RL layer.
+> Songyi (松羿) Agile humanoid: deploying GR00T N1.7 at **3B and 7B**, benchmarking the
+> 3B to its limits before it touched hardware, fine-tuning it for a task-specific 7-DoF
+> action space, bridging its normalised predictions to the SIASUN control stack, and
+> closing the loop with DAgger corrections and a bounded residual RL layer.
 
 <br>
 
@@ -134,7 +134,10 @@ on 2.7 B trainable parameters, because a trainable parameter costs 16 bytes and 
 one costs 2. Head-only training fits at batch 64 with 11 GB spare, and moves peak memory
 by 0.2 GB between batch 1 and batch 64. LoRA was evaluated and rejected with reasons.
 
-`parcelvla plan` refuses a plan that will not run, and says why.
+`parcelvla plan` refuses a plan that will not run, and says why. Both the 3B and 7B
+checkpoints were deployed; only the 3B was instrumented, so the planner carries both and
+**refuses to price a partial freeze on the 7B** rather than assuming the 3B's module
+ratio carries over.
 
 → [`docs/MODEL_AND_TRAINING.md`](docs/MODEL_AND_TRAINING.md) · [`configs/finetune_n17_3b.yaml`](configs/finetune_n17_3b.yaml)
 
@@ -291,7 +294,7 @@ first-action latency 0.7138 s · MSE 0.020060 · MAE 0.077082
 git clone https://github.com/mingketian/VLA-training-and-real-robot-deployment-for-parcel-manipulation.git
 cd VLA-training-and-real-robot-deployment-for-parcel-manipulation
 pip install -e ".[dev,viz]"
-pytest                                     # 338 tests, no robot, no GPU, ~1 s
+pytest                                     # 351 tests, no robot, no GPU, ~1 s
 ```
 
 Nothing below needs hardware.
@@ -300,6 +303,7 @@ Nothing below needs hardware.
 parcelvla embodiment                       # the robot: arms, hands, waist, base, cameras
 parcelvla task                             # the phases, the budgets, who drives each
 parcelvla plan --strategy full --batch 1   # a plan that will not run, and why
+parcelvla plan --model n1.7-7b --strategy full   # and one that is only a projection
 parcelvla reward                           # the RL reward, sanity-checked
 parcelvla cycle --cycles 5                 # full pick cycles, arbitrated
 parcelvla rollout --config configs/deploy_grasp_lift.yaml --simulate --steps 64
@@ -386,7 +390,7 @@ results/tables/     18 committed tables — measured, computed, and explicitly n
 results/figures/    seven figures, regenerated from the tables
 reference/original/ the deployed scripts and benchmark log, preserved unmodified
 vendor/siasun_sdk/  duco_msg message and service definitions
-tests/              338 tests
+tests/              351 tests
 tools/              table, figure and diagram generators
 ```
 
@@ -429,7 +433,7 @@ and an industrial controller's input convention.
 
 Every module imports and runs without a robot, a GPU or a network. Hardware sits behind
 protocols with in-memory implementations, so the logic that decides *what to send* is
-tested separately from the code that sends it. That is why 338 tests run in about a
+tested separately from the code that sends it. That is why 351 tests run in about a
 second on a laptop.
 
 The proprietary parts of the cell are not here. Camera serials, controller addresses and

@@ -53,6 +53,10 @@ __all__ = [
     "ActionEncoding",
     "ModuleBudget",
     "N17_MODULES",
+    "ModelVariant",
+    "MODEL_VARIANTS",
+    "N17_3B",
+    "N17_7B",
     "MEASURED_STRATEGIES",
     "estimate_peak_gb",
     "TrainingPlan",
@@ -133,6 +137,74 @@ N17_MODULES: tuple[ModuleBudget, ...] = (
 
 TOTAL_PARAMETERS = sum(module.parameters for module in N17_MODULES)
 
+
+@dataclass(frozen=True)
+class ModelVariant:
+    """A GR00T N1.7 checkpoint, and how much is known about it.
+
+    Both the 3B and the 7B variants were deployed on the cell. Only the 3B was
+    instrumented: every table under ``results/tables/`` is 3B on one A6000 48 GB, and
+    the module split above was read out of that checkpoint's weights.
+
+    The 7B is present here because it was run and because sizing a fine-tune for it is a
+    real question, not because there is a measurement behind it. Its
+    :attr:`modules` is empty, which is the honest representation of "the split was never
+    recorded" — and which makes every derived number for it a projection that
+    :meth:`TrainingPlan.warnings` says so about.
+    """
+
+    name: str
+    total_parameters: int
+    modules: tuple[ModuleBudget, ...] = ()
+    benchmarked: bool = False
+    """Whether the tables in this repository characterise this checkpoint."""
+
+    @property
+    def has_module_split(self) -> bool:
+        return bool(self.modules)
+
+    def module(self, name: str) -> ModuleBudget:
+        for item in self.modules:
+            if item.name == name:
+                return item
+        raise PlanError(
+            f"{self.name} has no recorded module split, so {name!r} cannot be priced. "
+            "Only the 3B checkpoint's weights were read out."
+        )
+
+    def describe(self) -> str:
+        split = (
+            ", ".join(f"{m.name} {m.parameters / 1e9:.3f} B" for m in self.modules)
+            if self.modules
+            else "module split not recorded"
+        )
+        return (
+            f"{self.name}: {self.total_parameters / 1e9:.3f} B total; {split}"
+            + ("" if self.benchmarked else "  (deployed, not benchmarked here)")
+        )
+
+
+N17_3B = ModelVariant(
+    name="GR00T-N1.7-3B",
+    total_parameters=TOTAL_PARAMETERS,
+    modules=N17_MODULES,
+    benchmarked=True,
+)
+"""The checkpoint every measurement in this repository was taken on."""
+
+N17_7B = ModelVariant(
+    name="GR00T-N1.7-7B",
+    total_parameters=7_000_000_000,
+    benchmarked=False,
+)
+"""Also deployed on the cell. Nothing here was measured on it, and the total is the
+nominal model scale rather than a parameter count read out of the weights."""
+
+MODEL_VARIANTS: dict[str, ModelVariant] = {
+    "n1.7-3b": N17_3B,
+    "n1.7-7b": N17_7B,
+}
+
 # What actually ran on one A6000 48 GB. See results/tables/freeze_strategies.csv.
 MEASURED_STRATEGIES: dict[FreezeStrategy, dict[str, Any]] = {
     FreezeStrategy.ACTION_HEAD: {
@@ -172,10 +244,29 @@ strategy is then an out-of-sample prediction."""
 
 
 def trainable_parameters(
-    strategy: FreezeStrategy, *, vision_layers_unfrozen: int = 0
+    strategy: FreezeStrategy,
+    *,
+    vision_layers_unfrozen: int = 0,
+    variant: ModelVariant = N17_3B,
 ) -> int:
-    """How many parameters a strategy trains."""
-    head, llm, vit = N17_MODULES
+    """How many parameters a strategy trains on a given checkpoint.
+
+    Every strategy except ``FULL`` needs the module split, so on a variant whose split
+    was never recorded only ``FULL`` can be priced. That is a real limit and it raises
+    rather than guessing a plausible ratio.
+    """
+    if strategy is FreezeStrategy.FULL:
+        return variant.total_parameters
+    if not variant.has_module_split:
+        raise PlanError(
+            f"{strategy.value} needs a per-module parameter count, and {variant.name} "
+            "has none recorded — only the 3B checkpoint's weights were read out. "
+            "Either supply the split or plan against n1.7-3b."
+        )
+
+    head = variant.module("action_head")
+    llm = variant.module("llm")
+    vit = variant.module("vision_tower")
 
     if strategy is FreezeStrategy.ACTION_HEAD:
         return head.parameters
@@ -188,23 +279,21 @@ def trainable_parameters(
         return head.parameters + vit.parameters_per_layer * vision_layers_unfrozen
     if strategy is FreezeStrategy.FREEZE_LLM:
         return head.parameters + vit.parameters
-    if strategy is FreezeStrategy.FREEZE_VIT:
-        return head.parameters + llm.parameters
-    return TOTAL_PARAMETERS
+    return head.parameters + llm.parameters
 
 
-def estimate_peak_gb(trainable: int, *, batch_size: int = 1) -> float:
+def estimate_peak_gb(
+    trainable: int, *, batch_size: int = 1, total: int = TOTAL_PARAMETERS
+) -> float:
     """Estimated peak training memory, in GiB.
 
     Deliberately crude and deliberately explicit. The activation term is the only
     batch-dependent one and it is small under every strategy that runs here, which is
     itself the finding.
     """
-    if trainable > TOTAL_PARAMETERS:
-        raise PlanError(
-            f"{trainable:,} trainable exceeds the model's {TOTAL_PARAMETERS:,}"
-        )
-    frozen = TOTAL_PARAMETERS - trainable
+    if trainable > total:
+        raise PlanError(f"{trainable:,} trainable exceeds the model's {total:,}")
+    frozen = total - trainable
     total_bytes = (
         frozen * BYTES_PER_FROZEN_PARAM
         + trainable * BYTES_PER_TRAINABLE_PARAM
@@ -255,6 +344,7 @@ class TrainingPlan:
     strategy: FreezeStrategy = FreezeStrategy.ACTION_HEAD
     action_encoding: ActionEncoding = ActionEncoding.RELATIVE
     task: TaskSpec = field(default_factory=lambda: PARCEL_PICK)
+    variant: ModelVariant = N17_3B
 
     vision_layers_unfrozen: int = 0
     batch_size: int = 64
@@ -270,19 +360,33 @@ class TrainingPlan:
     @property
     def trainable(self) -> int:
         return trainable_parameters(
-            self.strategy, vision_layers_unfrozen=self.vision_layers_unfrozen
+            self.strategy,
+            vision_layers_unfrozen=self.vision_layers_unfrozen,
+            variant=self.variant,
         )
 
     @property
     def trainable_percent(self) -> float:
-        return 100.0 * self.trainable / TOTAL_PARAMETERS
+        return 100.0 * self.trainable / self.variant.total_parameters
 
     @property
     def estimated_peak_gb(self) -> float:
-        return estimate_peak_gb(self.trainable, batch_size=self.batch_size)
+        return estimate_peak_gb(
+            self.trainable,
+            batch_size=self.batch_size,
+            total=self.variant.total_parameters,
+        )
 
     @property
     def measured(self) -> dict[str, Any] | None:
+        """The measured run for this strategy, if there is one for *this* checkpoint.
+
+        The measurements are 3B. Reusing them to validate a 7B plan would be the exact
+        mistake this whole module exists to prevent, so a non-benchmarked variant has no
+        measured row and falls back to the estimate.
+        """
+        if not self.variant.benchmarked:
+            return None
         return MEASURED_STRATEGIES.get(self.strategy)
 
     @property
@@ -341,15 +445,36 @@ class TrainingPlan:
                 f"(OOM at {measurement['first_oom_batch']})"
             )
         if measurement is None and self.estimated_peak_gb > self.gpu_memory_gb:
+            if not self.variant.benchmarked:
+                remedy = (
+                    f"{self.variant.name} was never benchmarked here, so this is a "
+                    "projection from the 3B measurements. Freeze more, use more cards, "
+                    "or measure it."
+                )
+            elif self.strategy is FreezeStrategy.ACTION_HEAD_PLUS_VISION_TOP:
+                remedy = "reduce vision_layers_unfrozen."
+            else:
+                remedy = "freeze more of the model, or use a larger card."
             raise PlanError(
                 f"estimated peak {self.estimated_peak_gb:.1f} GB exceeds the "
-                f"{self.gpu_memory_gb:.0f} GB card. This strategy was not measured, so "
-                "the estimate is all there is - reduce vision_layers_unfrozen."
+                f"{self.gpu_memory_gb:.0f} GB card. This configuration was not "
+                f"measured, so the estimate is all there is - {remedy}"
             )
 
     def warnings(self) -> list[str]:
         """Legal, but worth reading before occupying a card for hours."""
         notes: list[str] = []
+        if not self.variant.benchmarked:
+            notes.append(
+                f"{self.variant.name} was deployed but never benchmarked here; every "
+                "memory figure for it is a projection from the 3B measurements, not a "
+                "result"
+            )
+        if not self.variant.has_module_split:
+            notes.append(
+                f"{self.variant.name} has no recorded module split, so the trainable "
+                "fraction is only meaningful for a full fine-tune"
+            )
         if self.strategy is FreezeStrategy.ACTION_HEAD_PLUS_VISION_TOP:
             notes.append(
                 f"vision layers are estimated at "
@@ -398,6 +523,8 @@ class TrainingPlan:
     def to_dict(self) -> dict[str, Any]:
         return {
             "name": self.name,
+            "model": self.variant.name,
+            "benchmarked_model": self.variant.benchmarked,
             "strategy": self.strategy.value,
             "action_encoding": self.action_encoding.value,
             "task": self.task.name,
@@ -425,7 +552,8 @@ class TrainingPlan:
             f"({self.task.action_dim}-d action, {self.num_views} views)",
             f"  strategy     : {self.strategy.value}",
             f"  encoding     : {self.action_encoding.value}",
-            f"  trainable    : {self.trainable:,} / {TOTAL_PARAMETERS:,} "
+            f"  model        : {self.variant.describe()}",
+            f"  trainable    : {self.trainable:,} / {self.variant.total_parameters:,} "
             f"({self.trainable_percent:.2f}%)",
             f"  batch        : {self.batch_size}"
             + (f"  (max verified {measurement['max_batch']})" if measurement else ""),

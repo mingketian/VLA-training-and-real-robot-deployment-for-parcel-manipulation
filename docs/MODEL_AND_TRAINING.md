@@ -200,21 +200,58 @@ as a capability.
 
 ---
 
-## Model scale, for sizing a future run
+## Two checkpoints, one of them measured
 
-The internship measured one checkpoint. For context on where it sits:
+Both **N1.7-3B and N1.7-7B were deployed** on the cell and run through the PyTorch
+inference pipeline. Only the 3B was instrumented: every table under `results/tables/` is
+the 3B checkpoint on one A6000 48 GB, and the module split above was read out of that
+checkpoint's weights.
 
-| Tier | Parameters | Example |
+That distinction is in the code rather than only in prose:
+
+| | N1.7-3B | N1.7-7B |
 |---|---|---|
-| Light | 3 B, 7 B | Isaac GR00T N1.7-3B **(measured here)** |
+| Total parameters | 3.144 B, read from the weights | ~7 B, nominal scale |
+| Module split | measured | **not recorded** |
+| `benchmarked` | `True` | `False` |
+| Measured rows reused for it | — | **never** |
+
+`trainable_parameters()` refuses to price a partial freeze on a variant with no module
+split, rather than assuming the 3B's 51.5 / 35.5 / 13.0 ratio carries over:
+
+```console
+$ parcelvla plan --model n1.7-7b --strategy action_head --batch 8
+error: action_head needs a per-module parameter count, and GR00T-N1.7-7B has none
+recorded — only the 3B checkpoint's weights were read out. Either supply the split or
+plan against n1.7-3b.
+```
+
+What *can* be said about the 7B follows from the 16-bytes-per-trainable-parameter model
+and nothing else. A full fine-tune projects to about **114 GB**, which is two and a half
+A6000s — so the conclusion that held for the 3B holds harder: on one card, the only
+strategy is to freeze most of it.
+
+```console
+$ parcelvla plan --model n1.7-7b --strategy full --batch 1
+error: estimated peak 113.9 GB exceeds the 48 GB card. This configuration was not
+measured, so the estimate is all there is - GR00T-N1.7-7B was never benchmarked here,
+so this is a projection from the 3B measurements. Freeze more, use more cards, or
+measure it.
+```
+
+For inference the arithmetic is friendlier and still only arithmetic: 7 B at FP16 is
+about 13 GB of weights against the 3B's 5.86 GB, plus the same roughly 0.6 GB of context
+and workspace the 3B measurement showed. That fits one 48 GB card comfortably, which is
+consistent with both checkpoints having been served — but it is a projection, and this
+repository does not have a measurement to put next to it.
+
+For wider context, the tiers this sits in:
+
+| Tier | Parameters | This project |
+|---|---|---|
+| Light | 3 B, 7 B | **both deployed**, 3 B benchmarked |
 | Mid | 13 B | — |
 | Large | > 13 B | — |
-
-**Only the 3B checkpoint was benchmarked.** Everything under `results/tables/` is 3B on
-one A6000 48 GB. A 7B variant would roughly double the weight memory and the 16-bytes-per
--trainable-parameter arithmetic applies unchanged — which puts head-only fine-tuning of a
-7B model at the edge of a 48 GB card and full fine-tuning well past it — but that is a
-projection from the model above, not a measurement, and it is not presented as one.
 
 ## Training-time horizon versus deployed horizon
 

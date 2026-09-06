@@ -70,7 +70,7 @@ Both source documents are preserved verbatim in
 | Item | Where | Status |
 |---|---|---|
 | 3 B / 7 B / 13 B / >13 B tiers | [MODEL_AND_TRAINING](MODEL_AND_TRAINING.md) | context |
-| **7 B checkpoint** | — | **not benchmarked.** Every table here is the 3 B checkpoint |
+| **7 B checkpoint** | `MODEL_VARIANTS["n1.7-7b"]` | **deployed, not benchmarked.** Every table here is the 3 B |
 
 ---
 
@@ -104,8 +104,8 @@ Both source documents are preserved verbatim in
 |---|---|
 | End-to-end VLA training and real-robot deployment for parcel manipulation | The whole pipeline; [TASK](TASK.md) |
 | **16-step continuous action-chunk control** | `EmbodimentSpec.action_horizon = 16`, `configs/deploy_grasp_lift.yaml`, `ActionChunkBuffer` |
-| Isaac GR00T N1.7-**3B** deployed | Every table under `results/tables/` |
-| Isaac GR00T N1.7-**7B** deployed | **No supporting measurement in the source log.** See the note below |
+| Isaac GR00T N1.7-**3B** deployed | Every table under `results/tables/`; `MODEL_VARIANTS["n1.7-3b"]` |
+| Isaac GR00T N1.7-**7B** deployed | `MODEL_VARIANTS["n1.7-7b"]` — deployed, **not benchmarked here**. See below |
 | PyTorch multimodal inference pipeline | `policy/client.py`, `provenance.json` (`inference_mode: pytorch`) |
 | Validating temporal-frame behaviour | `frame_sweep.csv` |
 | Validating action-horizon behaviour | `horizon_sweep.csv` |
@@ -119,11 +119,27 @@ Both source documents are preserved verbatim in
 | DAgger-style aggregation of corrective segments | `dagger/corrections.py` |
 | ~30% → 55% autonomous success, ~70% → 35% intervention | `dagger_rounds.csv` — **reported**, not reproducible here |
 
-> **One claim is not backed.** The benchmark log records a single checkpoint,
-> GR00T-N1.7-**3B**, at `/home/siasuns2/models/GR00T-N1.7-3B`, on one A6000 48 GB. There
-> is no 7B measurement anywhere in the source material. If a 7B variant was in fact run,
-> its numbers are not in the log and are not in this repository; if it was not, the
-> résumé line should say 3B. Either way this repository claims only what it can show.
+> **Both checkpoints were deployed; only one was instrumented.** The benchmark log
+> records a single checkpoint — GR00T-N1.7-**3B**, at `/home/siasuns2/models/GR00T-N1.7-3B`,
+> on one A6000 48 GB — and every table under `results/tables/` is that one. The 7B
+> variant was also run on the cell, but no measurement of it survives in the source
+> material.
+>
+> The repository represents that distinction rather than smoothing it over.
+> `MODEL_VARIANTS` carries both; the 3B has its module split read out of the weights and
+> `benchmarked=True`; the 7B has a nominal total, **no module split**, and
+> `benchmarked=False`. Planning a partial freeze against the 7B raises rather than
+> guessing a plausible module ratio, the 3B's measured rows are never reused to validate
+> a 7B plan, and every 7B figure is labelled a projection:
+>
+> ```console
+> $ parcelvla plan --model n1.7-7b --strategy action_head --batch 8
+> error: action_head needs a per-module parameter count, and GR00T-N1.7-7B has none
+> recorded — only the 3B checkpoint's weights were read out.
+> ```
+>
+> If the 7B numbers exist somewhere, adding them is one `ModelVariant` and the tables
+> follow.
 
 ---
 

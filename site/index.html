@@ -294,10 +294,10 @@ footer .name { color: var(--ink); font-weight: 600; }
     </p>
     <div class="chips">
       <span class="chip">robot <b>SIASUN Songyi Agile</b></span>
-      <span class="chip">policy <b>GR00T N1.7-3B</b></span>
+      <span class="chip">policy <b>GR00T N1.7-3B / 7B</b></span>
       <span class="chip t">control <b>10 Hz · H=16</b></span>
       <span class="chip t">action <b>7-d · 6 EEF + 1 gripper</b></span>
-      <span class="chip o">tests <b>338 passing</b></span>
+      <span class="chip o">tests <b>351 passing</b></span>
     </div>
     <div class="actions">
       <a class="btn btn-primary" href="https://github.com/mingketian/VLA-training-and-real-robot-deployment-for-parcel-manipulation">Repository</a>
@@ -419,6 +419,11 @@ footer .name { color: var(--ink); font-weight: 600; }
             <em>7-dimensional action space</em> — six for the right arm's end effector,
             one for the middle finger, 0–82°. Every extra dimension is one the model has
             to learn to hold still.
+          </p>
+          <p>
+            Both the 3B and 7B checkpoints were deployed; only the 3B was instrumented,
+            so the planner carries both and <em>refuses to price a partial freeze on the
+            7B</em> rather than assuming the 3B's module ratio carries over.
           </p>
           <p>
             All four freeze strategies were pushed to their limit on one A6000 48 GB.
@@ -617,12 +622,12 @@ footer .name { color: var(--ink); font-weight: 600; }
       Every module imports and runs without a robot, a GPU or a network. Hardware sits
       behind protocols with in-memory implementations, so the logic that decides
       <em>what to send</em> is tested separately from the code that sends it — which is
-      why 338 tests run in about a second on a laptop.
+      why 351 tests run in about a second on a laptop.
     </p>
 
 <pre><span class="c"># install</span>
 pip install -e <span class="p">".[dev,viz]"</span>
-pytest                                       <span class="c"># 338 tests, ~1 s</span>
+pytest                                       <span class="c"># 351 tests, ~1 s</span>
 
 <span class="c"># explore</span>
 parcelvla embodiment                         <span class="c"># arms, hands, waist, base, cameras</span>

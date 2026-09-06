@@ -9,6 +9,7 @@
     parcelvla sweep    data/holdout                       # horizon sweep
     parcelvla task                                        # the parcel task and its phases
     parcelvla plan     --strategy action_head             # a fine-tuning plan, checked
+    parcelvla plan     --model n1.7-7b --strategy full    # and one that is a projection
     parcelvla reward                                      # the RL reward, sanity-checked
     parcelvla cycle    --cycles 5                         # full pick cycles, simulated
     parcelvla config   configs/deploy_grasp_lift.yaml     # validate and explain a run
@@ -268,6 +269,7 @@ def cmd_task(args: argparse.Namespace) -> int:
 def cmd_plan(args: argparse.Namespace) -> int:
     """Build a fine-tuning plan and refuse it if it will not run."""
     from parcelvla.train.finetune import (
+        MODEL_VARIANTS,
         ActionEncoding,
         FreezeStrategy,
         PlanError,
@@ -277,6 +279,7 @@ def cmd_plan(args: argparse.Namespace) -> int:
     try:
         plan = TrainingPlan(
             name=args.name,
+            variant=MODEL_VARIANTS[args.model],
             strategy=FreezeStrategy(args.strategy),
             action_encoding=ActionEncoding(args.encoding),
             vision_layers_unfrozen=args.vision_layers,
@@ -535,6 +538,10 @@ def build_parser() -> argparse.ArgumentParser:
 
     plan = sub.add_parser("plan", help="build and check a fine-tuning plan")
     plan.add_argument("--name", default="parcel_pick")
+    plan.add_argument(
+        "--model", default="n1.7-3b", choices=["n1.7-3b", "n1.7-7b"],
+        help="both were deployed; only the 3B was benchmarked here",
+    )
     plan.add_argument(
         "--strategy", default="action_head",
         choices=[

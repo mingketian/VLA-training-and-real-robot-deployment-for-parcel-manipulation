@@ -21,6 +21,9 @@ from parcelvla.task.parcel_pick import PARCEL_PICK, Controller, Phase, PhaseMach
 from parcelvla.train.finetune import (
     DEPLOYED_PLAN,
     MEASURED_STRATEGIES,
+    MODEL_VARIANTS,
+    N17_3B,
+    N17_7B,
     TOTAL_PARAMETERS,
     ActionEncoding,
     ConvergenceGate,
@@ -686,6 +689,86 @@ class TestSourceCoverage:
             if table.name == "provenance.json":
                 continue
             assert table.name in prose, f"{table.name} is committed but never referenced"
+
+
+class TestModelVariants:
+    """Both checkpoints were deployed. Only one of them was measured."""
+
+    def test_both_variants_are_registered(self) -> None:
+        assert set(MODEL_VARIANTS) == {"n1.7-3b", "n1.7-7b"}
+
+    def test_only_the_3b_is_marked_benchmarked(self) -> None:
+        """Every table in this repository is 3B. Saying otherwise would be the lie."""
+        assert N17_3B.benchmarked is True
+        assert N17_7B.benchmarked is False
+
+    def test_the_3b_split_is_the_measured_one(self) -> None:
+        assert N17_3B.has_module_split
+        assert N17_3B.total_parameters == 3_144_016_000
+        assert N17_3B.module("action_head").parameters == 1_620_515_968
+
+    def test_the_7b_split_is_absent_rather_than_invented(self) -> None:
+        assert not N17_7B.has_module_split
+        with pytest.raises(PlanError, match="no recorded module split"):
+            N17_7B.module("action_head")
+
+    def test_a_partial_freeze_cannot_be_priced_without_a_split(self) -> None:
+        """Guessing a plausible module ratio is exactly the failure to avoid."""
+        with pytest.raises(PlanError, match="needs a per-module parameter count"):
+            trainable_parameters(FreezeStrategy.ACTION_HEAD, variant=N17_7B)
+
+    def test_a_full_fine_tune_can_be_priced_from_the_total_alone(self) -> None:
+        assert trainable_parameters(FreezeStrategy.FULL, variant=N17_7B) == 7_000_000_000
+
+    def test_the_3b_measurements_are_not_reused_for_the_7b(self) -> None:
+        """A measured row on a 7B plan would silently validate an unmeasured config."""
+        three = TrainingPlan(name="x", variant=N17_3B, strategy=FreezeStrategy.ACTION_HEAD)
+        seven = TrainingPlan(
+            name="x", variant=N17_7B, strategy=FreezeStrategy.FULL,
+            batch_size=1, gpu_memory_gb=200.0,
+        )
+        assert three.measured is not None
+        assert seven.measured is None
+
+    def test_a_7b_plan_warns_that_it_is_a_projection(self) -> None:
+        plan = TrainingPlan(
+            name="x", variant=N17_7B, strategy=FreezeStrategy.FULL,
+            batch_size=1, gpu_memory_gb=200.0,
+        )
+        plan.validate()
+        assert any("projection" in note for note in plan.warnings())
+
+    def test_the_7b_needs_more_memory_than_the_3b(self) -> None:
+        """Same 16-bytes-per-trainable-parameter arithmetic, larger model."""
+        three = estimate_peak_gb(3_144_016_000, total=3_144_016_000)
+        seven = estimate_peak_gb(7_000_000_000, total=7_000_000_000)
+        assert seven > three * 1.8
+
+    def test_a_7b_full_fine_tune_does_not_fit_one_card(self) -> None:
+        with pytest.raises(PlanError, match="exceeds the 48 GB card"):
+            TrainingPlan(
+                name="x", variant=N17_7B, strategy=FreezeStrategy.FULL, batch_size=1
+            ).validate()
+
+    def test_the_refusal_does_not_give_advice_that_does_not_apply(self) -> None:
+        """A FULL plan has no vision_layers_unfrozen to reduce."""
+        with pytest.raises(PlanError) as excinfo:
+            TrainingPlan(
+                name="x", variant=N17_7B, strategy=FreezeStrategy.FULL, batch_size=1
+            ).validate()
+        assert "vision_layers_unfrozen" not in str(excinfo.value)
+
+    def test_the_plan_records_which_checkpoint_it_is_for(self) -> None:
+        payload = TrainingPlan(
+            name="x", variant=N17_7B, strategy=FreezeStrategy.FULL,
+            batch_size=1, gpu_memory_gb=200.0,
+        ).to_dict()
+        assert payload["model"] == "GR00T-N1.7-7B"
+        assert payload["benchmarked_model"] is False
+
+    def test_describe_says_the_split_is_missing(self) -> None:
+        assert "module split not recorded" in N17_7B.describe()
+        assert "deployed, not benchmarked" in N17_7B.describe()
 
 
 class TestConvergenceGate:
