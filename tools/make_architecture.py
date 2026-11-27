@@ -231,7 +231,7 @@ BANDS: tuple[Band, ...] = (
             Card("DAgger round", (
                 "corrective samples weighted 3x",
                 "autonomous 30% -> 55%",
-                "intervention 70% -> 35%",
+                "human intervention reduced",
             )),
             Card("Residual RL", (
                 "frozen VLA + bounded residual",
@@ -278,10 +278,6 @@ def _check_against_tables() -> list[str]:
                "DAgger starting success rate drifted")
         expect(float(last["autonomous_success_rate"]) == 0.55,
                "DAgger final success rate drifted")
-        expect(float(first["intervention_rate"]) == 0.70,
-               "DAgger starting intervention rate drifted")
-        expect(float(last["intervention_rate"]) == 0.35,
-               "DAgger final intervention rate drifted")
 
     concurrency = {row["processes"]: row for row in read_csv("concurrency.csv")}
     if concurrency:
@@ -440,7 +436,7 @@ def _footer() -> list[str]:
         f'<line x1="24" y1="{y - 22}" x2="{WIDTH - 24}" y2="{y - 22}" '
         f'stroke="{BORDER}" stroke-width="1"/>',
         _text(24, y, "Metrics measured on a single NVIDIA RTX A6000 48 GB during the "
-                     "SIASUN internship (Jun-Aug 2025); every number on this diagram is "
+                     "SIASUN internship (Jun-Aug 2026); every number on this diagram is "
                      "asserted against results/tables/ by tools/make_architecture.py --check.",
               size=8.8, colour=INK_MUTED),
     ]

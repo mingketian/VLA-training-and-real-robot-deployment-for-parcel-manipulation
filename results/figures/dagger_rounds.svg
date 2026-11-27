@@ -6,11 +6,11 @@
   <rdf:RDF xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:cc="http://creativecommons.org/ns#" xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#">
    <cc:Work>
     <dc:type rdf:resource="http://purl.org/dc/dcmitype/StillImage"/>
-    <dc:date>2026-09-05T19:23:30.957788</dc:date>
+    <dc:date>2026-11-26T22:15:31.245508</dc:date>
     <dc:format>image/svg+xml</dc:format>
     <dc:creator>
      <cc:Agent>
-      <dc:title>Matplotlib v3.11.1, https://matplotlib.org/</dc:title>
+      <dc:title>Matplotlib v3.11.2, https://matplotlib.org/</dc:title>
      </cc:Agent>
     </dc:creator>
    </cc:Work>
@@ -58,7 +58,7 @@ z
      <g id="line2d_3">
       <path d="M 72.216 309.3865 
 L 552.096 309.3865 
-" clip-path="url(#peafb24d076)" style="fill: none; stroke: #e9e7ee; stroke-width: 0.8; stroke-linecap: square"/>
+" clip-path="url(#pd2eba4e425)" style="fill: none; stroke: #e9e7ee; stroke-width: 0.8; stroke-linecap: square"/>
      </g>
      <g id="line2d_4"/>
      <g id="text_3">
@@ -69,7 +69,7 @@ L 552.096 309.3865
      <g id="line2d_5">
       <path d="M 72.216 245.6305 
 L 552.096 245.6305 
-" clip-path="url(#peafb24d076)" style="fill: none; stroke: #e9e7ee; stroke-width: 0.8; stroke-linecap: square"/>
+" clip-path="url(#pd2eba4e425)" style="fill: none; stroke: #e9e7ee; stroke-width: 0.8; stroke-linecap: square"/>
      </g>
      <g id="line2d_6"/>
      <g id="text_4">
@@ -80,7 +80,7 @@ L 552.096 245.6305
      <g id="line2d_7">
       <path d="M 72.216 181.8745 
 L 552.096 181.8745 
-" clip-path="url(#peafb24d076)" style="fill: none; stroke: #e9e7ee; stroke-width: 0.8; stroke-linecap: square"/>
+" clip-path="url(#pd2eba4e425)" style="fill: none; stroke: #e9e7ee; stroke-width: 0.8; stroke-linecap: square"/>
      </g>
      <g id="line2d_8"/>
      <g id="text_5">
@@ -91,7 +91,7 @@ L 552.096 181.8745
      <g id="line2d_9">
       <path d="M 72.216 118.1185 
 L 552.096 118.1185 
-" clip-path="url(#peafb24d076)" style="fill: none; stroke: #e9e7ee; stroke-width: 0.8; stroke-linecap: square"/>
+" clip-path="url(#pd2eba4e425)" style="fill: none; stroke: #e9e7ee; stroke-width: 0.8; stroke-linecap: square"/>
      </g>
      <g id="line2d_10"/>
      <g id="text_6">
@@ -102,7 +102,7 @@ L 552.096 118.1185
      <g id="line2d_11">
       <path d="M 72.216 54.3625 
 L 552.096 54.3625 
-" clip-path="url(#peafb24d076)" style="fill: none; stroke: #e9e7ee; stroke-width: 0.8; stroke-linecap: square"/>
+" clip-path="url(#pd2eba4e425)" style="fill: none; stroke: #e9e7ee; stroke-width: 0.8; stroke-linecap: square"/>
      </g>
      <g id="line2d_12"/>
      <g id="text_7">
@@ -111,79 +111,45 @@ L 552.096 54.3625
     </g>
    </g>
    <g id="patch_3">
-    <path d="M 127.4022 309.3865 
-L 127.4022 235.7593 
-Q 127.4022 232.8793 130.2822 232.8793 
-L 196.5042 232.8793 
-Q 199.3842 232.8793 199.3842 235.7593 
-L 199.3842 309.3865 
+    <path d="M 168.192 309.3865 
+L 168.192 235.7593 
+Q 168.192 232.8793 171.072 232.8793 
+L 237.294 232.8793 
+Q 240.174 232.8793 240.174 235.7593 
+L 240.174 309.3865 
 z
-" clip-path="url(#peafb24d076)" style="fill: #5b4fd1"/>
+" clip-path="url(#pd2eba4e425)" style="fill: #5b4fd1"/>
    </g>
    <g id="patch_4">
-    <path d="M 208.9818 309.3865 
-L 208.9818 133.7497 
-Q 208.9818 130.8697 211.8618 130.8697 
-L 278.0838 130.8697 
-Q 280.9638 130.8697 280.9638 133.7497 
-L 280.9638 309.3865 
+    <path d="M 408.132 309.3865 
+L 408.132 172.0033 
+Q 408.132 169.1233 411.012 169.1233 
+L 477.234 169.1233 
+Q 480.114 169.1233 480.114 172.0033 
+L 480.114 309.3865 
 z
-" clip-path="url(#peafb24d076)" style="fill: #c9c6d2"/>
+" clip-path="url(#pd2eba4e425)" style="fill: #5b4fd1"/>
    </g>
    <g id="patch_5">
-    <path d="M 367.3422 309.3865 
-L 367.3422 172.0033 
-Q 367.3422 169.1233 370.2222 169.1233 
-L 436.4442 169.1233 
-Q 439.3242 169.1233 439.3242 172.0033 
-L 439.3242 309.3865 
+    <path d="M 204.183 309.3865 
+L 204.183 309.3865 
+L 204.183 309.3865 
+L 204.183 309.3865 
 z
-" clip-path="url(#peafb24d076)" style="fill: #5b4fd1"/>
+" clip-path="url(#pd2eba4e425)" style="fill: #5b4fd1; stroke: #5b4fd1; stroke-linejoin: miter"/>
    </g>
    <g id="patch_6">
-    <path d="M 448.9218 309.3865 
-L 448.9218 223.0081 
-Q 448.9218 220.1281 451.8018 220.1281 
-L 518.0238 220.1281 
-Q 520.9038 220.1281 520.9038 223.0081 
-L 520.9038 309.3865 
-z
-" clip-path="url(#peafb24d076)" style="fill: #c9c6d2"/>
-   </g>
-   <g id="patch_7">
-    <path d="M 204.183 309.3865 
-L 204.183 309.3865 
-L 204.183 309.3865 
-L 204.183 309.3865 
-z
-" clip-path="url(#peafb24d076)" style="fill: #5b4fd1; stroke: #5b4fd1; stroke-linejoin: miter"/>
-   </g>
-   <g id="patch_8">
-    <path d="M 204.183 309.3865 
-L 204.183 309.3865 
-L 204.183 309.3865 
-L 204.183 309.3865 
-z
-" clip-path="url(#peafb24d076)" style="fill: #c9c6d2; stroke: #c9c6d2; stroke-linejoin: miter"/>
-   </g>
-   <g id="patch_9">
     <path d="M 72.216 309.3865 
 L 552.096 309.3865 
 " style="fill: none; stroke: #e9e7ee; stroke-width: 0.8; stroke-linejoin: miter; stroke-linecap: square"/>
    </g>
    <g id="text_8">
-    <text style="font-weight: 700; font-size: 11px; font-family: 'Helvetica Neue', 'Helvetica', 'Arial', 'DejaVu Sans', sans-serif; text-anchor: middle; fill: #14131a" x="163.3932" y="225.39182" transform="rotate(-0 163.3932 225.39182)">30%</text>
+    <text style="font-weight: 700; font-size: 11px; font-family: 'Helvetica Neue', 'Helvetica', 'Arial', 'DejaVu Sans', sans-serif; text-anchor: middle; fill: #14131a" x="204.183" y="225.39182" transform="rotate(-0 204.183 225.39182)">30%</text>
    </g>
    <g id="text_9">
-    <text style="font-size: 11px; font-family: 'Helvetica Neue', 'Helvetica', 'Arial', 'DejaVu Sans', sans-serif; text-anchor: middle; fill: #4a4757" x="244.9728" y="123.42622" transform="rotate(-0 244.9728 123.42622)">70%</text>
+    <text style="font-weight: 700; font-size: 11px; font-family: 'Helvetica Neue', 'Helvetica', 'Arial', 'DejaVu Sans', sans-serif; text-anchor: middle; fill: #14131a" x="444.123" y="161.63582" transform="rotate(-0 444.123 161.63582)">55%</text>
    </g>
-   <g id="text_10">
-    <text style="font-weight: 700; font-size: 11px; font-family: 'Helvetica Neue', 'Helvetica', 'Arial', 'DejaVu Sans', sans-serif; text-anchor: middle; fill: #14131a" x="403.3332" y="161.63582" transform="rotate(-0 403.3332 161.63582)">55%</text>
-   </g>
-   <g id="text_11">
-    <text style="font-size: 11px; font-family: 'Helvetica Neue', 'Helvetica', 'Arial', 'DejaVu Sans', sans-serif; text-anchor: middle; fill: #4a4757" x="484.9128" y="212.68462" transform="rotate(-0 484.9128 212.68462)">35%</text>
-   </g>
-   <g id="patch_10">
+   <g id="patch_7">
     <path d="M 242.042307 232.1701 
 Q 324.153254 201.001204 404.17368 170.625858 
 " style="fill: none; stroke: #5b4fd1; stroke-width: 2; stroke-linecap: round"/>
@@ -192,17 +158,17 @@ L 404.17368 170.625858
 L 401.143816 173.915224 
 " style="fill: none; stroke: #5b4fd1; stroke-width: 2; stroke-linecap: round"/>
    </g>
-   <g id="text_12">
+   <g id="text_10">
     <text style="font-weight: 700; font-size: 11px; font-family: 'Helvetica Neue', 'Helvetica', 'Arial', 'DejaVu Sans', sans-serif; text-anchor: middle; fill: #5b4fd1" x="324.153" y="185.69986" transform="rotate(-0 324.153 185.69986)">+25 pts</text>
    </g>
-   <g id="text_13">
+   <g id="text_11">
     <text style="font-size: 9.5px; font-family: 'Helvetica Neue', 'Helvetica', 'Arial', 'DejaVu Sans', sans-serif; text-anchor: start; fill: #7d798c" x="72.216" y="43.41316" transform="rotate(-0 72.216 43.41316)">Real-robot grasp-and-lift rollouts, before and after one DAgger round</text>
    </g>
-   <g id="text_14">
+   <g id="text_12">
     <text style="font-weight: 700; font-size: 13.5px; font-family: 'Helvetica Neue', 'Helvetica', 'Arial', 'DejaVu Sans', sans-serif; text-anchor: start; fill: #14131a" x="72.216" y="20.3625" transform="rotate(-0 72.216 20.3625)">Corrections at the states the policy actually reaches</text>
    </g>
    <g id="legend_1">
-    <g id="patch_11">
+    <g id="patch_8">
      <path d="M 232.622719 351.45214 
 L 241.622719 351.45214 
 L 241.622719 343.39714 
@@ -210,30 +176,19 @@ L 232.622719 343.39714
 z
 " style="fill: #5b4fd1; stroke: #5b4fd1; stroke-linejoin: miter"/>
     </g>
-    <g id="text_15">
+    <g id="text_13">
      <text style="font-size: 9px; font-family: 'Helvetica Neue', 'Helvetica', 'Arial', 'DejaVu Sans', sans-serif; text-anchor: start; fill: #14131a" x="248.822719" y="350.50714" transform="rotate(-0 248.822719 350.50714)">autonomous grasp-and-lift success</text>
-    </g>
-    <g id="patch_12">
-     <path d="M 232.622719 366.43714 
-L 241.622719 366.43714 
-L 241.622719 358.38214 
-L 232.622719 358.38214 
-z
-" style="fill: #c9c6d2; stroke: #c9c6d2; stroke-linejoin: miter"/>
-    </g>
-    <g id="text_16">
-     <text style="font-size: 9px; font-family: 'Helvetica Neue', 'Helvetica', 'Arial', 'DejaVu Sans', sans-serif; text-anchor: start; fill: #14131a" x="248.822719" y="365.49214" transform="rotate(-0 248.822719 365.49214)">rollouts needing intervention</text>
     </g>
    </g>
   </g>
-  <g id="text_17">
+  <g id="text_14">
    <text style="font-size: 8.5px; font-family: 'Helvetica Neue', 'Helvetica', 'Arial', 'DejaVu Sans', sans-serif; fill: #7d798c" transform="translate(7.2 423.5815)">More demonstrations add more on-distribution states. SpaceMouse corrections captured at policy-induced failure states add the ones</text>
    <text style="font-size: 8.5px; font-family: 'Helvetica Neue', 'Helvetica', 'Arial', 'DejaVu Sans', sans-serif; fill: #7d798c" transform="translate(7.2 433.722)">the policy gets wrong — which is the whole argument for DAgger over collecting another hundred demos.</text>
-   <text style="font-size: 8.5px; font-family: 'Helvetica Neue', 'Helvetica', 'Arial', 'DejaVu Sans', sans-serif; fill: #7d798c" transform="translate(7.2 443.8625)">Measured during the Siasun Robotics internship (Jun–Aug 2025) · NVIDIA RTX A6000 48 GB · Isaac GR00T-N1.7-3B · PyTorch inference</text>
+   <text style="font-size: 8.5px; font-family: 'Helvetica Neue', 'Helvetica', 'Arial', 'DejaVu Sans', sans-serif; fill: #7d798c" transform="translate(7.2 443.8625)">Measured during the Siasun Robotics internship (Jun–Aug 2026) · NVIDIA RTX A6000 48 GB · Isaac GR00T-N1.7-3B · PyTorch inference</text>
   </g>
  </g>
  <defs>
-  <clipPath id="peafb24d076">
+  <clipPath id="pd2eba4e425">
    <rect x="72.216" y="54.3625" width="479.88" height="255.024"/>
   </clipPath>
  </defs>

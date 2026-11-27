@@ -6,11 +6,11 @@
   <rdf:RDF xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:cc="http://creativecommons.org/ns#" xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#">
    <cc:Work>
     <dc:type rdf:resource="http://purl.org/dc/dcmitype/StillImage"/>
-    <dc:date>2026-09-05T19:23:30.839791</dc:date>
+    <dc:date>2026-11-26T22:15:31.153670</dc:date>
     <dc:format>image/svg+xml</dc:format>
     <dc:creator>
      <cc:Agent>
-      <dc:title>Matplotlib v3.11.1, https://matplotlib.org/</dc:title>
+      <dc:title>Matplotlib v3.11.2, https://matplotlib.org/</dc:title>
      </cc:Agent>
     </dc:creator>
    </cc:Work>
@@ -72,7 +72,7 @@ L 140.233171 235.827798
 Q 143.113171 235.827798 143.113171 238.707798 
 L 143.113171 309.3865 
 z
-" clip-path="url(#pfb6473cfe4)" style="fill: #5b4fd1"/>
+" clip-path="url(#pe8ac423e42)" style="fill: #5b4fd1"/>
    </g>
    <g id="patch_4">
     <path d="M 148.121561 309.3865 
@@ -82,7 +82,7 @@ L 187.812878 153.274131
 Q 190.692878 153.274131 190.692878 156.154131 
 L 190.692878 309.3865 
 z
-" clip-path="url(#pfb6473cfe4)" style="fill: #0d857c"/>
+" clip-path="url(#pe8ac423e42)" style="fill: #0d857c"/>
    </g>
    <g id="patch_5">
     <path d="M 225.75161 309.3865 
@@ -92,7 +92,7 @@ L 265.442927 209.006072
 Q 268.322927 209.006072 268.322927 211.886072 
 L 268.322927 309.3865 
 z
-" clip-path="url(#pfb6473cfe4)" style="fill: #5b4fd1"/>
+" clip-path="url(#pe8ac423e42)" style="fill: #5b4fd1"/>
    </g>
    <g id="patch_6">
     <path d="M 273.331317 309.3865 
@@ -102,7 +102,7 @@ L 313.022634 140.891968
 Q 315.902634 140.891968 315.902634 143.771968 
 L 315.902634 309.3865 
 z
-" clip-path="url(#pfb6473cfe4)" style="fill: #0d857c"/>
+" clip-path="url(#pe8ac423e42)" style="fill: #0d857c"/>
    </g>
    <g id="patch_7">
     <path d="M 350.961366 309.3865 
@@ -112,7 +112,7 @@ L 390.652683 175.609002
 Q 393.532683 175.609002 393.532683 178.489002 
 L 393.532683 309.3865 
 z
-" clip-path="url(#pfb6473cfe4)" style="fill: #5b4fd1"/>
+" clip-path="url(#pe8ac423e42)" style="fill: #5b4fd1"/>
    </g>
    <g id="patch_8">
     <path d="M 398.541073 309.3865 
@@ -122,7 +122,7 @@ L 438.23239 129.238168
 Q 441.11239 129.238168 441.11239 132.118168 
 L 441.11239 309.3865 
 z
-" clip-path="url(#pfb6473cfe4)" style="fill: #0d857c"/>
+" clip-path="url(#pe8ac423e42)" style="fill: #0d857c"/>
    </g>
    <g id="patch_9">
     <path d="M 476.171122 309.3865 
@@ -132,7 +132,7 @@ L 515.862439 113.214192
 Q 518.742439 113.214192 518.742439 116.094192 
 L 518.742439 309.3865 
 z
-" clip-path="url(#pfb6473cfe4)" style="fill: #5b4fd1"/>
+" clip-path="url(#pe8ac423e42)" style="fill: #5b4fd1"/>
    </g>
    <g id="patch_10">
     <path d="M 523.750829 309.3865 
@@ -142,7 +142,7 @@ L 563.442146 113.214192
 Q 566.322146 113.214192 566.322146 116.094192 
 L 566.322146 309.3865 
 z
-" clip-path="url(#pfb6473cfe4)" style="fill: #0d857c"/>
+" clip-path="url(#pe8ac423e42)" style="fill: #0d857c"/>
    </g>
    <g id="patch_11">
     <path d="M 145.617366 309.3865 
@@ -150,7 +150,7 @@ L 145.617366 309.3865
 L 145.617366 309.3865 
 L 145.617366 309.3865 
 z
-" clip-path="url(#pfb6473cfe4)" style="fill: #5b4fd1; stroke: #5b4fd1; stroke-linejoin: miter"/>
+" clip-path="url(#pe8ac423e42)" style="fill: #5b4fd1; stroke: #5b4fd1; stroke-linejoin: miter"/>
    </g>
    <g id="patch_12">
     <path d="M 145.617366 309.3865 
@@ -158,7 +158,7 @@ L 145.617366 309.3865
 L 145.617366 309.3865 
 L 145.617366 309.3865 
 z
-" clip-path="url(#pfb6473cfe4)" style="fill: #0d857c; stroke: #0d857c; stroke-linejoin: miter"/>
+" clip-path="url(#pe8ac423e42)" style="fill: #0d857c; stroke: #0d857c; stroke-linejoin: miter"/>
    </g>
    <g id="patch_13">
     <path d="M 76.752 309.3865 
@@ -222,11 +222,11 @@ z
   </g>
   <g id="text_17">
    <text style="font-size: 8.5px; font-family: 'Helvetica Neue', 'Helvetica', 'Arial', 'DejaVu Sans', sans-serif; fill: #7d798c" transform="translate(7.2 416.9575)">1 to 16 frames costs 2.67× latency and 1.65 GB, and measured no accuracy gain on this task. The deployment runs single-frame.</text>
-   <text style="font-size: 8.5px; font-family: 'Helvetica Neue', 'Helvetica', 'Arial', 'DejaVu Sans', sans-serif; fill: #7d798c" transform="translate(7.2 427.098)">Measured during the Siasun Robotics internship (Jun–Aug 2025) · NVIDIA RTX A6000 48 GB · Isaac GR00T-N1.7-3B · PyTorch inference</text>
+   <text style="font-size: 8.5px; font-family: 'Helvetica Neue', 'Helvetica', 'Arial', 'DejaVu Sans', sans-serif; fill: #7d798c" transform="translate(7.2 427.098)">Measured during the Siasun Robotics internship (Jun–Aug 2026) · NVIDIA RTX A6000 48 GB · Isaac GR00T-N1.7-3B · PyTorch inference</text>
   </g>
  </g>
  <defs>
-  <clipPath id="pfb6473cfe4">
+  <clipPath id="pe8ac423e42">
    <rect x="76.752" y="54.3625" width="513.36" height="255.024"/>
   </clipPath>
  </defs>

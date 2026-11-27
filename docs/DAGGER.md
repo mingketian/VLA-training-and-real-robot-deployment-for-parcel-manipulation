@@ -26,13 +26,13 @@ there.
 
 ![DAgger rounds](../results/figures/dagger_rounds.svg)
 
-| Round | Data | Autonomous success | Rollouts needing intervention |
-|---|---|---:|---:|
-| Baseline | demonstrations only | ~30% | ~70% |
-| DAgger round 1 | + corrective segments | **55%** | **35%** |
+| Round | Data | Autonomous grasp-and-lift success |
+|---|---|---:|
+| Baseline | demonstrations only | ~30% |
+| DAgger round 1 | + corrective segments | **55%** |
 
-One round: autonomous grasp-and-lift success rose from roughly 30% to 55%, and the
-fraction of rollouts requiring a human takeover fell from about 70% to 35%.
+One round: autonomous grasp-and-lift success rose from roughly 30% to 55%, with
+reduced human intervention. The intervention reduction is reported qualitatively.
 
 > These are outcomes measured on SIASUN's hardware with their parcels during the
 > internship. They are **not** reproducible from this repository — the robot, the
@@ -40,9 +40,9 @@ fraction of rollouts requiring a human takeover fell from about 70% to 35%.
 > came from an instrumented benchmark is separated from these reported outcomes on
 > purpose, and the figures carry provenance lines saying which is which.
 
-The second number is the more useful one operationally. Success rate says how often the
-policy finishes; intervention rate says how much of a person's attention the cell costs.
-Halving the second is what makes a policy worth deploying at 55%.
+Success rate says how often the policy finishes; human intervention describes the
+operator attention the cell requires. The success result and the qualitative reduction
+in intervention are reported separately.
 
 ---
 

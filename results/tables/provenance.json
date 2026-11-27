@@ -1,5 +1,5 @@
 {
-  "source": "Siasun Robotics internship, Jun-Aug 2025",
+  "source": "Siasun Robotics internship, Jun-Aug 2026",
   "hardware": "NVIDIA RTX A6000 48GB",
   "model": "Isaac GR00T-N1.7-3B (backbone Cosmos-Reason2-2B)",
   "dataset": "demo_data/droid_sample",

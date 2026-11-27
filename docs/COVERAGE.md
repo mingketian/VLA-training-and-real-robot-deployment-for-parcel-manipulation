@@ -117,7 +117,7 @@ Both source documents are preserved verbatim in
 | Open-loop policy evaluation, MSE/MAE, horizon sweeps | `eval/openloop.py`, `horizon_sweep.csv` |
 | SpaceMouse corrections at policy-induced failure states | `teleop/spacemouse.py`, `dagger/teleop.py` |
 | DAgger-style aggregation of corrective segments | `dagger/corrections.py` |
-| ~30% → 55% autonomous success, ~70% → 35% intervention | `dagger_rounds.csv` — **reported**, not reproducible here |
+| ~30% → 55% autonomous grasp-and-lift success; reduced human intervention | `dagger_rounds.csv` — success is **reported**, not reproducible here; intervention reduction is qualitative |
 
 > **Both checkpoints were deployed; only one was instrumented.** The benchmark log
 > records a single checkpoint — GR00T-N1.7-**3B**, at `/home/siasuns2/models/GR00T-N1.7-3B`,

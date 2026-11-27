@@ -35,7 +35,7 @@ GRID = "#e9e7ee"
 CORNER_PX = 4.0
 
 PROVENANCE = (
-    "Measured during the Siasun Robotics internship (Jun–Aug 2025) · "
+    "Measured during the Siasun Robotics internship (Jun–Aug 2026) · "
     "NVIDIA RTX A6000 48 GB · Isaac GR00T-N1.7-3B · PyTorch inference"
 )
 
@@ -209,7 +209,6 @@ def figure_dagger() -> None:
     rows = read_table("dagger_rounds.csv")
     labels = ["Demonstrations\nonly", "+ DAgger\ncorrections"]
     success = [float(r["autonomous_success_rate"]) for r in rows]
-    intervention = [float(r["intervention_rate"]) for r in rows]
 
     fig, ax = plt.subplots(figsize=(8.6, 4.6))
     ax.set_xlim(-0.55, 1.45)
@@ -218,13 +217,9 @@ def figure_dagger() -> None:
 
     width = 0.30
     for index in range(2):
-        rounded_bar(ax, index - width / 2 - 0.02, success[index], width, VIOLET)
-        ax.text(index - width / 2 - 0.02, success[index] + 0.02, f"{success[index]:.0%}",
+        rounded_bar(ax, index, success[index], width, VIOLET)
+        ax.text(index, success[index] + 0.02, f"{success[index]:.0%}",
                 ha="center", va="bottom", fontsize=11, color=INK, fontweight="bold")
-        rounded_bar(ax, index + width / 2 + 0.02, intervention[index], width, NEUTRAL)
-        ax.text(index + width / 2 + 0.02, intervention[index] + 0.02,
-                f"{intervention[index]:.0%}", ha="center", va="bottom", fontsize=11,
-                color=INK_SOFT)
 
     ax.annotate("", xy=(0.85, success[1]), xytext=(0.15, success[0]),
                 arrowprops={"arrowstyle": "->", "color": VIOLET, "lw": 2})
@@ -236,7 +231,6 @@ def figure_dagger() -> None:
     ax.set_yticks([0, 0.25, 0.5, 0.75, 1.0])
     ax.set_yticklabels(["0%", "25%", "50%", "75%", "100%"])
     ax.add_patch(Rectangle((0, 0), 0, 0, color=VIOLET, label="autonomous grasp-and-lift success"))
-    ax.add_patch(Rectangle((0, 0), 0, 0, color=NEUTRAL, label="rollouts needing intervention"))
     headline(ax, "Corrections at the states the policy actually reaches",
              "Real-robot grasp-and-lift rollouts, before and after one DAgger round")
     ax.legend(frameon=False, fontsize=9, loc="upper center", bbox_to_anchor=(0.5, -0.11),

@@ -24,7 +24,7 @@ ROOT = Path(__file__).resolve().parent.parent
 TABLES = ROOT / "results" / "tables"
 
 PROVENANCE = {
-    "source": "Siasun Robotics internship, Jun-Aug 2025",
+    "source": "Siasun Robotics internship, Jun-Aug 2026",
     "hardware": "NVIDIA RTX A6000 48GB",
     "model": "Isaac GR00T-N1.7-3B (backbone Cosmos-Reason2-2B)",
     "dataset": "demo_data/droid_sample",
@@ -287,8 +287,8 @@ DEPLOY_EVAL = {
 # ── 11. DAgger rounds ─────────────────────────────────────────────────────
 # Real-robot grasp-and-lift rollouts, before and after corrective aggregation.
 DAGGER_ROUNDS = [
-    ("baseline", "demonstrations only", 0.30, 0.70),
-    ("dagger_r1", "+ corrective segments", 0.55, 0.35),
+    ("baseline", "demonstrations only", 0.30),
+    ("dagger_r1", "+ corrective segments", 0.55),
 ]
 
 
@@ -350,7 +350,7 @@ def main() -> None:
     )
     write_csv(
         "dagger_rounds.csv",
-        ["round", "description", "autonomous_success_rate", "intervention_rate"],
+        ["round", "description", "autonomous_success_rate"],
         DAGGER_ROUNDS,
     )
 

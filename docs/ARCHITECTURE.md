@@ -191,8 +191,8 @@ the takeover into weighted training segments (`corrections.py`). The window matt
 it keeps 10 frames *before* the human reacted, because by the time a person notices and
 grabs the SpaceMouse the policy has been in trouble for about a second.
 
-One round took autonomous grasp-and-lift from ~30% to 55%, and cut rollouts needing
-intervention from ~70% to 35%. See [DAGGER.md](DAGGER.md).
+One round took autonomous grasp-and-lift from ~30% to 55% and reduced human
+intervention. See [DAGGER.md](DAGGER.md).
 
 DAgger fixes *coverage*: the policy has never seen the states it fails in, so show it
 what to do there. A residual RL layer on top of the frozen VLA fixes *objective*: the

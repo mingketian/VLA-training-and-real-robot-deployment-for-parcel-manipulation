@@ -26,7 +26,7 @@ NVIDIA Isaac GR00T N1.7 → 7-DoF task policy → relative-EEF control → close
 <br>
 
 > ### Robotics ML Intern · SIASUN Robotics &amp; Automation Co., Ltd.
-> **Shenyang, CN · June – August 2025**
+> **Shenyang, CN · June – August 2026**
 >
 > End-to-end VLA training and real-robot deployment for parcel manipulation on a SIASUN
 > Songyi (松羿) Agile humanoid: deploying GR00T N1.7 at **3B and 7B**, benchmarking the
@@ -191,8 +191,8 @@ nothing — the cheapest useful signal in the system. A SpaceMouse takeover reco
 operator's correction from the state the policy actually reached; a window of 10 frames
 before the takeover plus 5 after the release becomes a weighted training segment.
 
-**One DAgger round took autonomous grasp-and-lift from ~30% to 55%, and cut rollouts
-needing intervention from ~70% to 35%.**
+**One DAgger round took autonomous grasp-and-lift from ~30% to 55% and reduced
+human intervention.**
 
 On top of that, a **bounded residual RL layer**: the VLA stays frozen, and 49 parameters
 learn a correction confined to ±8 mm and ±3°. An untrained residual returns the base
@@ -250,7 +250,7 @@ dominates every other training decision.
 <table>
 <tr>
 <td><img src="results/figures/horizon_tradeoff.svg" alt="Open-loop MSE and action throughput against action horizon" width="430"></td>
-<td><img src="results/figures/dagger_rounds.svg" alt="Autonomous success and intervention rate before and after one DAgger round" width="430"></td>
+<td><img src="results/figures/dagger_rounds.svg" alt="Autonomous grasp-and-lift success before and after one DAgger round" width="430"></td>
 </tr>
 <tr>
 <td><img src="results/figures/freeze_strategies.svg" alt="Peak training memory and trainable parameters for four freeze strategies" width="430"></td>
@@ -450,7 +450,7 @@ and because a deployment document that omits them is not a deployment document.
 <sub>
 
 **Mingke Tian** · [mingke.tian@emory.edu](mailto:mingke.tian@emory.edu) · [github.com/mingketian](https://github.com/mingketian)<br>
-Robotics ML Intern, SIASUN Robotics &amp; Automation Co., Ltd. · June – August 2025
+Robotics ML Intern, SIASUN Robotics &amp; Automation Co., Ltd. · June – August 2026
 
 </sub>
 </div>
